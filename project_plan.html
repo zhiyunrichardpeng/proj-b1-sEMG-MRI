@@ -882,7 +882,12 @@ const TASKS = [
 
 const STORAGE_KEY = "proj_b1_mri_plan_v1";
 const DEFAULT_TASK_STATE = {
-  T1: { status: "done", owner: "Richard", note: "Repo scaffold, T0-T5 gates, SFU REB ADRs, Maya 2023 MCP bridge, project_plan.html & GitHub push verified" }
+  T1: { status: "done", owner: "Richard", note: "Repo scaffold, T0-T5 gates, SFU REB ADRs, Maya 2023 MCP bridge, project_plan.html & GitHub push verified" },
+  T2: { status: "done", owner: "Richard", note: "PyTorch 2.11+cu128 on RTX 5080 (63.8 slices/s MedSAM2), MedSAM/MedSAM2 checkpoints & Maya 2023 MCP (71 tools) verified" },
+  T3: { status: "done", owner: "Richard", note: "Exported 16 SFU REB anonymized SUB-001 NIfTIs; excluded SDY00000-00002 Documents; 0 PHI verified" },
+  T4: { status: "done", owner: "Richard", note: "Audited 16 MRI series (found 3D T1 + SAG FLAIR 3D complementary FOV), Maya v15 (190 meshes, 41 zTissues, cm) & C7 Tier-A/B" },
+  T5: { status: "done", owner: "Richard", note: "Cataloged 3 open dynamic/structural MRI cohorts (USC 75-Speaker rtMRI 83.28 fps) & verified sEMG placeholder contract" },
+  T6: { status: "done", owner: "Richard", note: "Locked cited craniofacial biomechanics YAML (13 v15 tissues, 11 SOTA baselines) & built self-contained phase1_report.html" }
 };
 let userState = JSON.parse(JSON.stringify(DEFAULT_TASK_STATE));
 let selectedTaskId = null;

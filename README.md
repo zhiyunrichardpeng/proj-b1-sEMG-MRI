@@ -7,7 +7,7 @@
 > - **Engineering Governance:** [`AGENTS.md`](AGENTS.md) · [`CODING_STANDARDS.md`](CODING_STANDARDS.md) · [`docs/INDEX.md`](docs/INDEX.md)
 > - **Domain Glossary (EN ↔ 中文):** [`docs/glossary.md`](docs/glossary.md)
 > - **Architecture & Ethics Decisions:** [`docs/adr/`](docs/adr/) (`ADR-0001` Units/Coords · `ADR-0002` Workflow Gates · `ADR-0003` SFU REB Privacy · `ADR-0004` sEMG Placeholder · `ADR-0005` SOTA & Maya v15 Tissues)
-> - **Phase Reports (generated across Phases 1–7):** [`phase_report/`](phase_report/README.md)
+> - **Phase Reports (generated across Phases 1–7):** [`phase_report/phase1_report.html`](phase_report/phase1_report.html) (`T1`–`T6`) · [`phase_report/README.md`](phase_report/README.md)
 
 ---
 
@@ -65,6 +65,13 @@ pip install -r requirements.txt -r requirements-dev.txt
 
 # Run mandatory T0 local mechanical gate (ruff + ratchet + PHI guard + pytest + smoke)
 .\.venv\Scripts\python.exe scripts/verify.py
+
+# Reproduce Phase 1 (T2–T6): GPU MedSAM/MedSAM2 check, SFU REB NIfTI export, MRI/C7 audit & HTML report
+.\.venv\Scripts\python.exe spike/t2_check_medsam_gpu.py
+.\.venv\Scripts\python.exe -m src.deidentify
+.\.venv\Scripts\python.exe -m src.inspect_mri_and_c7
+.\.venv\Scripts\python.exe -m src.dynamic_mri_scout
+.\.venv\Scripts\python.exe -m src.build_phase1_report
 ```
 
 ### 2. Antigravity ↔ Autodesk Maya 2023 MCP Connection
