@@ -1,0 +1,9 @@
+{
+  "arch_boundary": 0,
+  "missing_encoding": 0,
+  "oversized_files": 0,
+  "phi_medical_leaks": 0,
+  "prototype_shortcut_leaks": 0,
+  "pyright_errors": 0,
+  "ruff_lint": 0
+}

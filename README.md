@@ -1,0 +1,97 @@
+# Project B1 — Tier-3 Biological Validation & Benchmarks (MRI + sEMG)
+
+**Validating Physically Based Facial Animation via Biological Ground Truth (MRI Road + sEMG Placeholder)**
+
+> **Interactive Master Roadmap & Reports:**
+> - **Master 40-Task Dependency Plan (`T1`–`T40`, Phases 1–7):** Open [`project_plan.html`](project_plan.html) in any browser
+> - **Engineering Governance:** [`AGENTS.md`](AGENTS.md) · [`CODING_STANDARDS.md`](CODING_STANDARDS.md) · [`docs/INDEX.md`](docs/INDEX.md)
+> - **Domain Glossary (EN ↔ 中文):** [`docs/glossary.md`](docs/glossary.md)
+> - **Architecture & Ethics Decisions:** [`docs/adr/`](docs/adr/) (`ADR-0001` Units/Coords · `ADR-0002` Workflow Gates · `ADR-0003` SFU REB Privacy · `ADR-0004` sEMG Placeholder · `ADR-0005` SOTA & Maya v15 Tissues)
+> - **Phase Reports (generated across Phases 1–7):** [`phase_report/`](phase_report/README.md)
+
+---
+
+## SFU REB Ethics, Privacy & Non-Re-Identification Notice (`ADR-0003`)
+
+> [!CAUTION]
+> **Mandatory Research Ethics & Data Use Notice (SFU REB / TCPS 2):**
+> - All human participant MRI data used in this study is **strictly private**, governed by **Simon Fraser University Research Ethics Board (SFU REB)** standards, stripped of all Protected Health Information (PHI), and referenced solely by anonymized participant numbers (e.g., `SUB-001`).
+> - Raw DICOM/NIfTI volumes, clinical `Documents` series (`SDY00000`–`SDY00002`), and proprietary Maya scene binaries are **excluded from version control** and are not distributed in this repository.
+> - **Non-Re-Identification Clause:** If any code, derived metrics, anonymized segmentation masks, or visual artifacts from this repository are used or open-sourced, **users MUST NOT attempt to reconstruct, match, link, or otherwise recover the identity of any research participant**.
+
+---
+
+## Project Scope & Current Focus
+
+This project quantitatively evaluates our lab's physically based volumetric facial animation framework (**Ziva VFX 2.2 / Maya 2023 `v15`** in `C7_RenderBench_v1_Shared`) against human biological ground truth and academic SOTA baselines across three quantitative pillars:
+1. **Structural Integrity & Volumetric Fidelity** (Dice, IoU, HD95, ASSD, soft-tissue depth, volume preservation `det(F)`)
+2. **Landmark Kinematics & Soft-Tissue Motion** (3D RMSE, AP/ML/SI error, Procrustes residual, dense DIR displacement fields)
+3. **Energy Dynamics & Biomechanical Consistency** (Neo-Hookean/Ogden strain energy proxy, tissue sliding/penetration, physiological bounds)
+
+- **Active Focus:** **MRI Biological Validation Road** (building on Jackie's MedSAM / MedSAM2 baseline in `JYpenpenguin/MRI-Segmentation`, expanding to multi-contrast `3D AX MPRAGE T1` + `eAX T2W` co-registration and full Maya `v15` priority tissue segmentation).
+- **sEMG Track (Placeholder — `ADR-0004`):** Cleanly decoupled behind [`src/semg_placeholder.py`](src/semg_placeholder.py) awaiting teammate upload so MRI milestones (`T1`–`T40`) proceed without blocking.
+
+---
+
+## Priority Craniofacial Tissues (Mapped to Maya `v15` Asset)
+
+Priority Phase 3 MRI segmentation targets mirror `neutral 260825 v15 made the teeth MESH.mb` and `C7_RenderBench_v1_Shared`:
+- **Tier-1 Priority:** **OOR** (`Orbicularis Oris`), **OOC** (`Orbicularis Oculi` L/R), **Frontalis**, **Skull** (cranium/maxilla anchor), **Mandible** (articulated rigid jaw), **Skin & Subcutaneous Fat**, **Bilateral Eyeballs** (`Eyes_l`/`Eyes_r`), **Upper/Lower Teeth**, **Tongue**.
+- **Tier-2 Extended (`static_muscles.npz`):** **Masseter Deep**, **Temporalis L/R**, **Zygomaticus Major & Minor L/R**, **Levator Labii Superioris**, **Depressor Labii Inferioris**, **Mentalis**, **Procerus**, **Depressor Supercilii**, **Nasalis & Nasal Cartilages**.
+
+---
+
+## Curated Academic SOTA Baselines (Phase 6 Head-to-Head)
+
+| Paradigm | Baselines | Primary Comparison Axes |
+| :--- | :--- | :--- |
+| **Physics-Based** | **Eugene Lab Ziva VFX 2.2 (`v15` SUT)** · **Sifakis et al. (SIGGRAPH 2005)** · **Cong et al. (SIGGRAPH 2015)** · **Ichim et al. *Phace* (SIGGRAPH 2017)** | Volumetric soft-tissue deformation, `det(F)` incompressibility, muscle-driven kinematics & strain energy |
+| **Kinematics-Based** | **Linear FACS Blendshapes / LBS (`C7 LBS`)** · **FLAME (Li et al., SA 2017)** · **USC ICT FaceKit (2020)** · **Animatomy (Choi et al., SA 2022)** | Surface landmark RMSE vs. deep soft-tissue error, volume loss & self-intersection |
+| **Learning-Based** | **Yang et al. (SIGGRAPH 2022 / SA 2023 / SIGGRAPH 2024)** (*Implicit Neural / Generalized Physical Face*) · **C7 Transformer VAE** · **C7 FEM Residual Surrogate** | Runtime speedup vs. out-of-distribution generalization & internal biomechanical fidelity |
+
+---
+
+## Workstation Setup & Maya 2023 MCP Bridge (Windows)
+
+### 1. Python Environment & T0 Verification Gate
+```powershell
+git clone https://github.com/zhiyunrichardpeng/proj-b1-sEMG-MRI.git
+cd proj-b1-sEMG-MRI
+
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install --upgrade pip
+pip install -r requirements.txt -r requirements-dev.txt
+
+# Run mandatory T0 local mechanical gate (ruff + ratchet + PHI guard + pytest + smoke)
+.\.venv\Scripts\python.exe scripts/verify.py
+```
+
+### 2. Antigravity ↔ Autodesk Maya 2023 MCP Connection
+Run the one-click quick-connect script (or double-click `scripts/maya/Connect_Maya2023_MCP.bat`):
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "scripts/maya/connect_maya2023_mcp.ps1" -NoPause
+```
+This verifies `maya-mcp`, `~/.gemini/config/mcp_config.json`, Maya 2023's patched `commandPort :7001` (`userSetup.py`), and runs read-only verification via [`scripts/maya/verify_maya_connection.py`](scripts/maya/verify_maya_connection.py).
+
+---
+
+## Repository Structure
+
+```text
+proj-b1-sEMG-MRI/
+├── .agents/                  # Stop hook + workflow & maya-connect skills
+├── .claude/                  # verify.json & Stop hook settings
+├── .local/                   # Gitignored drafts, tickets, stamps, blind reviews, retros
+├── .verify/                  # ratchet_baseline.json (shrink-only lint/type/PHI/arch gate)
+├── configs/                  # Cited MRI, biomechanics, SFU REB & SOTA YAML parameters
+├── data/                     # Gitignored private/anonymized MRI, C7 sim & Maya exports
+├── docs/                     # Smart Zone INDEX, glossary, ADRs, templates, protocol & report
+├── outputs/                  # Gitignored 3D masks, meshes, metrics JSON/CSV & raw renders
+├── phase_report/             # Shareable anonymized HTML reports + bundled visuals
+├── scripts/                  # T0–T3 workflow automation & scripts/maya/ MCP bridge
+├── spike/                    # Disposable assumption prototypes (PROTOTYPE-SHORTCUT:)
+├── src/                      # Modular Python validation pipeline + semg_placeholder.py
+├── tests/                    # Automated pytest & anti-hallucination / ethics verification
+└── project_plan.html         # Interactive 40-task dependency DAG (T1–T40, Phases 1–7)
+```

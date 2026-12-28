@@ -1,0 +1,6 @@
+{
+  "command": ".\\.venv\\Scripts\\python.exe scripts/verify.py",
+  "timeoutSeconds": 120,
+  "maxRetries": 2,
+  "description": "T0 local mechanical gate: hard ruff + shrink-only ratchet (ruff/pyright/encoding/PHI/arch) + pytest + config & sEMG placeholder smoke"
+}

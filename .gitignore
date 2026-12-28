@@ -1,0 +1,38 @@
+# Python environments & caches
+.venv/
+.venv-medsam2/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local AI workflow artifacts (draft specs, tickets, stamps, blind reviews, retros)
+.local/
+
+# SFU REB Privacy: NEVER commit raw medical data, DICOMs, NIfTIs, or Maya binaries
+data/*
+!data/README.md
+checkpoints/
+outputs/
+*.dcm
+*.nii
+*.nii.gz
+*.mb
+*.ma
+*.xplt
+*.log
+*.bak
+*.pth
+*.pt
+*.ckpt
+*.npz
+*.exr
+
+# Keep upstream MRI-Segmentation local reference untracked in parent repo (nested git repo)
+MRI-Segmentation/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".\\.venv\\Scripts\\python.exe scripts/verify_gate.py",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

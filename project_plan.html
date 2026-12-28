@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project B1: Biological Validation &amp; Benchmarks (MRI Track) — Plan (T1–T40)</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f0f4f9;
+    --border: #dce3ee;
+    --text: #162032;
+    --muted: #5a687e;
+    --accent: #2563eb;
+    --accent-soft: #e8f0fe;
+    --green: #0f9d58;
+    --green-soft: #e6f6ee;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --purple: #7c3aed;
+    --purple-soft: #f3e8ff;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.22);
+    margin-bottom: 24px;
+  }
+  header .eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.82;
+    font-weight: 600;
+  }
+  header h1 {
+    margin: 6px 0 8px;
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  header p.subtitle {
+    margin: 0 0 18px;
+    color: #dbeafe;
+    max-width: 960px;
+    font-size: 15px;
+  }
+
+  .header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .meta-pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 12.5px;
+    color: #fff;
+    backdrop-filter: blur(4px);
+  }
+
+  .ethics-banner {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    border-left: 5px solid #c2410c;
+    border-radius: var(--radius);
+    padding: 13px 18px;
+    margin-bottom: 20px;
+    font-size: 13.5px;
+    color: #7c2d12;
+  }
+
+  /* Summary Cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .stat-value { font-size: 26px; font-weight: 750; margin: 4px 0; }
+  .stat-sub { font-size: 12.5px; color: var(--muted); }
+  .progress-track {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #0f9d58);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* Proposal & Deliverables Mapping */
+  .brief-map {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .brief-map h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .q-item {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 11px 14px;
+    border-left: 3.5px solid var(--accent);
+    font-size: 13.5px;
+  }
+  .q-item strong { display: block; margin-bottom: 4px; color: var(--text); }
+  .q-links { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+
+  /* DAG Visualization */
+  .dag-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .dag-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .dag-header h2 { margin: 0; font-size: 17px; }
+  .dag-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .dag-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafcff;
+    padding: 10px;
+  }
+  #dagSvg { display: block; min-width: 1180px; }
+  .dag-node { cursor: pointer; transition: opacity 0.2s; }
+  .dag-node rect { transition: stroke-width 0.15s, filter 0.15s; }
+  .dag-node:hover rect { filter: brightness(0.96); stroke-width: 2.2; }
+  .dag-node.dim { opacity: 0.22; }
+  .dag-node.selected rect { stroke: #111827 !important; stroke-width: 2.8 !important; }
+  .dag-node.upstream rect { stroke: #d97706 !important; stroke-width: 2.5 !important; }
+  .dag-node.downstream rect { stroke: #0f9d58 !important; stroke-width: 2.5 !important; }
+  .dag-edge { fill: none; stroke: #cbd5e1; stroke-width: 1.3; transition: stroke 0.2s, opacity 0.2s; }
+  .dag-edge.dim { opacity: 0.12; }
+  .dag-edge.upstream { stroke: #d97706; stroke-width: 2.2; opacity: 1; }
+  .dag-edge.downstream { stroke: #0f9d58; stroke-width: 2.2; opacity: 1; }
+
+  /* Controls Bar */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 10px;
+    z-index: 20;
+  }
+  .controls input[type="search"],
+  .controls select {
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--text);
+  }
+  .controls input[type="search"] { flex: 1 1 220px; min-width: 180px; }
+  .btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: #e2e8f0; }
+
+  /* Phase Sections */
+  .phase-section { margin-bottom: 26px; }
+  .phase-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .phase-header h3 {
+    margin: 0;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-badge {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .phase-goal { font-size: 13.5px; color: var(--muted); }
+
+  /* Task Cards */
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 520px) {
+    .task-grid { grid-template-columns: 1fr; }
+  }
+
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    scroll-margin-top: 90px;
+  }
+  .task-card.highlight-selected {
+    border-color: #111827;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24);
+  }
+  .task-card.highlight-upstream {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2);
+  }
+  .task-card.highlight-downstream {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(15, 157, 88, 0.2);
+  }
+  .task-card.status-done { border-left: 4px solid var(--green); background: #fcfefd; }
+  .task-card.status-in_progress { border-left: 4px solid var(--accent); }
+  .task-card.status-blocked { border-left: 4px solid var(--red); }
+  .task-card.status-pending { border-left: 4px solid #cbd5e1; }
+
+  .task-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .task-id-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .task-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 800;
+    font-size: 13px;
+    background: #0f172a;
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .tag-mvp { background: var(--accent-soft); color: #1d4ed8; }
+  .tag-core { background: var(--purple-soft); color: var(--purple); }
+  .tag-val { background: var(--teal-soft); color: var(--teal); }
+  .tag-effort { background: var(--surface-2); color: var(--muted); font-weight: 600; }
+
+  .status-select {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .task-title { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--text); }
+  .task-desc { margin: 0; font-size: 13.5px; color: #334155; }
+
+  .verify-box {
+    background: var(--green-soft);
+    border: 1px solid #bbf7d0;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #14532d;
+  }
+  .verify-box .v-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0f766e;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .deps-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .dep-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--amber-soft);
+    color: #92400e;
+    border: 1px solid #fde68a;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .dep-chip:hover { background: #fde68a; }
+  .dep-chip.down { background: var(--green-soft); color: #065f46; border-color: #a7f3d0; }
+  .dep-none { font-style: italic; color: #94a3b8; }
+
+  .collab-row {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+  .collab-row input {
+    font-size: 12.5px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fafcff;
+    color: var(--text);
+  }
+  .owner-input { width: 115px; }
+  .note-input { flex: 1; }
+
+  .selection-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13.5px;
+  }
+  .selection-banner.active { display: flex; flex-wrap: wrap; }
+
+  footer {
+    margin-top: 36px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  @media print {
+    .controls, .dag-card, .collab-row, .selection-banner { display: none !important; }
+    body { background: #fff; }
+    .task-card { break-inside: avoid; box-shadow: none; }
+    header { background: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">Project B1 · Tier-3 Biological Validation &amp; Benchmarks · Implementation &amp; Verification Roadmap</div>
+    <h1>Validating Physically Based Facial Animation via Biological Ground Truth (MRI Road + sEMG Placeholder)</h1>
+    <p class="subtitle">
+      Granular 40-task engineering plan (<strong>T1–T40</strong>, <strong>Phases 1–7</strong>) mirroring <code>tooth_aligner</code> and governed by <code>ai-engineering-workflow-guide.md</code>—connecting SFU REB anonymized multi-contrast Head MRI (MedSAM / MedSAM2), Maya 2023 <code>v15</code> + Ziva VFX 2.2 (<code>C7_RenderBench_v1_Shared</code>) simulation outputs, automated structural/kinematic/energy error metrics, SOTA head-to-head benchmarks (Physics, Kinematics, Learning), formal academic report, reproducible in-vivo protocol, and interactive 3D validation demo.
+    </p>
+    <div class="header-meta">
+      <span class="meta-pill">Repo: zhiyunrichardpeng/proj-b1-sEMG-MRI</span>
+      <span class="meta-pill">MRI Data: SUB-001 (3D T1 MPRAGE 160 + eAX T2W 52)</span>
+      <span class="meta-pill">Lab Sim: Ziva VFX 2.2 (C7_RenderBench) + Maya 2023 v15</span>
+      <span class="meta-pill">Priority Tissues: OOR, OOC, Frontalis, Skull, Mandible, Eyeballs</span>
+      <span class="meta-pill">sEMG: Schema-Locked Placeholder (ADR-0004)</span>
+      <span class="meta-pill">MVP v0.1 Cutoff: T1–T24</span>
+    </div>
+  </header>
+
+  <div class="ethics-banner">
+    <strong>SFU REB Ethics &amp; Privacy Governance (ADR-0003):</strong> All human MRI data is strictly private, de-identified (<code>SDY00000</code>–<code>SDY00002</code> clinical Documents excluded), and referenced solely by anonymized participant numbers (e.g., <code>SUB-001</code>). Raw medical files are gitignored and blocked by <code>scripts/ratchet.py</code>. Any open-source release includes a binding <strong>Non-Re-Identification Notice</strong> prohibiting attempts to recover participant identity.
+  </div>
+
+  <section class="stats-grid" id="statsGrid"></section>
+
+  <section class="brief-map">
+    <h2>Direct Mapping to Project B1 Proposal Deliverables &amp; Assets</h2>
+    <div class="q-grid">
+      <div class="q-item">
+        <strong>1. Multi-Tissue MRI Ground Truth (Jackie Baseline -&gt; v15 Tissues)</strong>
+        Audit Jackie's MedSAM/MedSAM2 eyeball baseline, fuse 3D T1 MPRAGE + T2W, and segment OOR, OOC, frontalis, skull, mandible, skin &amp; muscles.
+        <div class="q-links">
+          <button class="dep-chip" onclick="focusTask('T8')">T8</button>
+          <button class="dep-chip" onclick="focusTask('T11')">T11</button>
+          <button class="dep-chip" onclick="focusTask('T12')">T12</button>
+          <button class="dep-chip" onclick="focusTask('T15')">T15</button>
+          <button class="dep-chip" onclick="focusTask('T17')">T17</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <strong>2. Automated Python Error-Metric Pipeline (MVP v0.1 + sEMG Hook)</strong>
+        Skull-anchored registration of Ziva v15 / Maya 2023 assets against MRI with structural, landmark kinematic, energy &amp; sEMG placeholder hooks.
+        <div class="q-links">
+          <button class="dep-chip" onclick="focusTask('T5')">T5</button>
+          <button class="dep-chip" onclick="focusTask('T20')">T20</button>
+          <button class="dep-chip" onclick="focusTask('T21')">T21</button>
+          <button class="dep-chip" onclick="focusTask('T22')">T22</button>
+          <button class="dep-chip" onclick="focusTask('T24')">T24</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <strong>3. Quantitative Alignment &amp; SOTA Head-to-Head Benchmarks</strong>
+        Evaluate Ziva v15 FEM vs. Physics (Sifakis, Cong, Phace), Kinematics (FACS/LBS, FLAME, ICT FaceKit, Animatomy), and Learning (Yang INR/GPFM, C7 Surrogates).
+        <div class="q-links">
+          <button class="dep-chip" onclick="focusTask('T28')">T28</button>
+          <button class="dep-chip" onclick="focusTask('T29')">T29</button>
+          <button class="dep-chip" onclick="focusTask('T32')">T32</button>
+          <button class="dep-chip" onclick="focusTask('T33')">T33</button>
+          <button class="dep-chip" onclick="focusTask('T35')">T35</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <strong>4. Academic Validation Report, In-Vivo Protocol &amp; Interactive Demo</strong>
+        Reproducible SFU REB in-vivo MRI (+ sEMG) protocol, formal validation report, PyVista/Web interactive 3D demo &amp; SIGGRAPH-style video.
+        <div class="q-links">
+          <button class="dep-chip" onclick="focusTask('T36')">T36</button>
+          <button class="dep-chip" onclick="focusTask('T37')">T37</button>
+          <button class="dep-chip" onclick="focusTask('T38')">T38</button>
+          <button class="dep-chip" onclick="focusTask('T39')">T39</button>
+          <button class="dep-chip" onclick="focusTask('T40')">T40</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dag-card">
+    <div class="dag-header">
+      <h2>Interactive Dependency Graph (Click any task to trace prerequisites &amp; downstream impact)</h2>
+      <div class="dag-legend">
+        <span><i class="legend-dot" style="background:#111827"></i>Selected</span>
+        <span><i class="legend-dot" style="background:#d97706"></i>Prerequisite (Upstream)</span>
+        <span><i class="legend-dot" style="background:#0f9d58"></i>Unlocks (Downstream)</span>
+        <span><i class="legend-dot" style="background:#2563eb"></i>MVP v0.1 (T1–T24)</span>
+        <span><i class="legend-dot" style="background:#7c3aed"></i>Core Alignment &amp; SOTA (T25–T35)</span>
+        <span><i class="legend-dot" style="background:#0d9488"></i>Protocol, Report &amp; Demo (T36–T40)</span>
+      </div>
+    </div>
+    <div class="dag-scroll">
+      <svg id="dagSvg" height="470"></svg>
+    </div>
+  </section>
+
+  <div class="selection-banner" id="selectionBanner">
+    <span id="selectionText"></span>
+    <button class="btn" onclick="clearSelection()">Clear Highlight</button>
+  </div>
+
+  <section class="controls">
+    <input type="search" id="searchInput" placeholder="Search tasks, tissues (OOR, OOC, frontalis), tools (MedSAM2, Maya, Ziva, FLAME)..." />
+    <select id="phaseFilter">
+      <option value="all">All Phases (1–7)</option>
+    </select>
+    <select id="trackFilter">
+      <option value="all">All Scopes</option>
+      <option value="mvp">MVP v0.1 (T1–T24)</option>
+      <option value="core">Core Alignment &amp; SOTA (T25–T35)</option>
+      <option value="val">Protocol, Report &amp; Demo (T36–T40)</option>
+    </select>
+    <select id="statusFilter">
+      <option value="all">All Statuses</option>
+      <option value="pending">Pending</option>
+      <option value="in_progress">In Progress</option>
+      <option value="done">Done</option>
+      <option value="blocked">Blocked</option>
+    </select>
+    <button class="btn" onclick="exportState()">Export JSON</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importState(event)" />
+    <button class="btn" onclick="window.print()">Print / PDF</button>
+    <button class="btn" onclick="resetState()">Reset</button>
+  </section>
+
+  <main id="taskContainer"></main>
+
+  <footer>
+    <span><strong>Project B1 (MRI + sEMG Placeholder)</strong> — Collaborative Task &amp; Verification Plan (T1–T40). Status, owners, and notes auto-save in local browser storage.</span>
+    <span>SFU REB / TCPS 2 Compliant · Export JSON to sync progress across teammates.</span>
+  </footer>
+</div>
+
+<script>
+const PHASES = [
+  { id: 1, name: "Phase 1: Engineering Gates, SFU REB MRI Audit & Maya/C7 Setup", goal: "Install T0–T5 gates, RTX 5080 MedSAM2 stack, Maya 2023 MCP bridge, de-identify SUB-001 MRI, inventory C7_RenderBench, and lock sEMG placeholder.", color: "#2563eb", soft: "#e8f0fe" },
+  { id: 2, name: "Phase 2: Reproducing & Upgrading Jackie's MedSAM / MedSAM2 Baseline", goal: "Refactor notebooks to CLI, fix eyeball volume overshoot & slice bleed, compare T2 vs. 3D T1 MPRAGE, and co-register multi-contrast volumes.", color: "#1d4ed8", soft: "#dbeafe" },
+  { id: 3, name: "Phase 3: Multi-Tissue 3D Ground Truth (v15 Priority Tissues) & Meshing", goal: "Segment OOR, OOC, frontalis, skull, mandible, skin/fat, eyeballs, teeth, tongue & extended muscles; benchmark SOTA seg; build conformal meshes.", color: "#0284c7", soft: "#e0f2fe" },
+  { id: 4, name: "Phase 4: Registration, Landmarks & Automated Error-Metric Pipeline (MVP v0.1)", goal: "Align Ziva v15 / Maya assets to SUB-001 MRI in mm, implement Structural, Kinematic & Energy metrics + sEMG hook, and reach MVP v0.1.", color: "#0369a1", soft: "#e0f2fe" },
+  { id: 5, name: "Phase 5: Dynamic Soft-Tissue Motion & Quantitative Alignment Studies", goal: "Ingest open dynamic facial MRI + C7 Ziva trajectories, extract biological DIR motion fields, and execute all 3 quantitative alignment studies + UQ.", color: "#7c3aed", soft: "#f3e8ff" },
+  { id: 6, name: "Phase 6: Head-to-Head SOTA Benchmarks & T3 Scientific Blind Audit", goal: "Benchmark Ziva v15 FEM against Physics, Kinematics (FACS/FLAME/ICT/Animatomy) & Learning (Yang INR/C7 Surrogates) baselines + T3 blind audit.", color: "#9333ea", soft: "#faf5ff" },
+  { id: 7, name: "Phase 7: In-Vivo Protocol, Academic Report, Interactive Demo & Release", goal: "Deliver SFU REB in-vivo MRI (+ sEMG) protocol, formal academic validation report, interactive 3D validation demo, SIGGRAPH video & handover.", color: "#0d9488", soft: "#ccfbf1" }
+];
+
+const TASKS = [
+  // Phase 1
+  {
+    id: "T1", phase: 1, track: "mvp", effort: "3h",
+    title: "Initialize repo architecture, AI workflow gates & project_plan.html",
+    desc: "Scaffold tooth_aligner-equivalent layout (AGENTS.md, CODING_STANDARDS.md, docs/INDEX.md, glossary, ADRs 0001–0005, scripts/verify.py, scripts/ratchet.py with SFU REB PHI guard, hooks, project_plan.html) and connect remote zhiyunrichardpeng/proj-b1-sEMG-MRI.",
+    deps: [],
+    verify: "`scripts/ratchet.py --self-test` catches injected PHI/lint/boundary defects; `scripts/verify.py` exits 0 and writes `.local/verify.stamp`; GitHub remote push succeeds."
+  },
+  {
+    id: "T2", phase: 1, track: "mvp", effort: "4h",
+    title: "Setup RTX 5080 PyTorch CUDA, MedSAM/MedSAM2 & Maya 2023 MCP bridge",
+    desc: "Configure Python venv with SimpleITK, pydicom, nibabel, pyvista, trimesh, torch CUDA (spike-verified on RTX 5080 16GB), install MedSAM & MedSAM2 checkpoints, and verify Maya 2023 MCP connection (`scripts/maya/connect_maya2023_mcp.ps1`).",
+    deps: ["T1"],
+    verify: "MedSAM & MedSAM2 1-slice smoke inference passes on GPU (or logged fallback); `scripts/maya/verify_maya_connection.py` passes read-only `maya_connect` + `scene_info`."
+  },
+  {
+    id: "T3", phase: 1, track: "mvp", effort: "4h",
+    title: "SFU REB DICOMDIR audit, PHI stripping & anonymized SUB-001 NIfTI export",
+    desc: "Audit all 20 DICOM series in OneDrive `MRI Data`, strictly exclude clinical Documents (`SDY00000`–`SDY00002`), strip all DICOM PS3.15 PHI tags, and export anonymized `SUB-001` NIfTI volumes to gitignored `data/mri_local/SUB-001/`.",
+    deps: ["T1", "T2"],
+    verify: "16 imaging series exported cleanly with preserved LPS/RAS affine; `tests/test_deidentify.py` asserts zero PHI tags/strings in NIfTI headers and inventory JSON."
+  },
+  {
+    id: "T4", phase: 1, track: "mvp", effort: "4h",
+    title: "Build multi-contrast MRI geometry & Maya v15 / C7 asset inspector",
+    desc: "Inspect voxel spacing (mm), anisotropy ratio, FOV, and intensity distributions across SUB-001 sequences (`3D AX MPRAGE T1` 160-slice, `eAX T2W` 52-slice, `COR/SAG REF`, `FLAIR 3D`) plus inventory `C7_RenderBench_v1_Shared` (`static_muscles.npz` 44 meshes, `tier_a`/`tier_b`) and Maya v15 `.mb` tissue hierarchy.",
+    deps: ["T2", "T3"],
+    verify: "Inspector prints exact mm bounds/spacing for all MRI series and Maya/C7 tissues, renders anonymized orthogonal MRI contact sheets, and writes `phase1_report.html`."
+  },
+  {
+    id: "T5", phase: 1, track: "mvp", effort: "3h",
+    title: "Scout open dynamic facial MRI + lock sEMG Placeholder Interface (ADR-0004)",
+    desc: "Identify and verify fetch script for open-access dynamic/real-time facial MRI (e.g., USC Speech rtMRI / open multi-pose head MRI) and lock `src/semg_placeholder.py` schema for teammate drop-in.",
+    deps: ["T1"],
+    verify: "`tests/test_semg_placeholder.py` passes; `evaluate_semg_alignment()` returns honest `placeholder_pending_teammate` status; dynamic MRI manifest verified."
+  },
+  {
+    id: "T6", phase: 1, track: "mvp", effort: "3h",
+    title: "Compile cited craniofacial biomechanics, v15 tissue & SOTA config",
+    desc: "Populate `configs/mri_biomechanics_params.yaml` with cited facial tissue Young's moduli, Poisson ratios, soft-tissue thickness priors, adult eyeball volume bounds (`5.5–7.8 cm3`), Maya v15 priority tissues, SFU REB rules, and SOTA baseline registry.",
+    deps: ["T1"],
+    verify: "`tests/test_config_and_ethics.py` passes; every parameter includes physical units and peer-reviewed citation; Phase 1 report (`phase1_report.html`) generated."
+  },
+
+  // Phase 2
+  {
+    id: "T7", phase: 2, track: "mvp", effort: "5h",
+    title: "Refactor Jackie's MedSAM (2D) & MedSAM2 (3D) notebooks to CLI modules",
+    desc: "Convert `MRI-Segmentation/notebooks/` into deterministic, config-driven `src/medsam_segment.py` and `src/medsam2_segment.py` accepting JSON prompt specs and writing affine-preserving NIfTI masks.",
+    deps: ["T2", "T3"],
+    verify: "CLI runs cleanly with zero hardcoded paths; unit tests confirm output NIfTI preserves exact input spacing, origin, and direction cosines."
+  },
+  {
+    id: "T8", phase: 2, track: "mvp", effort: "5h",
+    title: "Reproduce & diagnose Jackie's Left Eyeball baseline (eAX T2W SRS00004)",
+    desc: "Reproduce 2D MedSAM (slice 15) and 3D MedSAM2 (1-box vs. 3-box on slices 13/15/20); quantify the `12.3 cm3` vs. `~6.8 cm3` volume overshoot, lens-hole artifact, slice-12 bleed, and forward/reverse state overwrite bug.",
+    deps: ["T4", "T7"],
+    verify: "Diagnostic script reproduces Jackie's voxel count (`~35,107` voxels) and outputs side-by-side failure-mode figure + root-cause JSON breakdown."
+  },
+  {
+    id: "T9", phase: 2, track: "mvp", effort: "6h",
+    title: "Optimize MedSAM2 prompting & post-processing (boxes + neg-points + fusion)",
+    desc: "Run systematic ablation: 1-box vs. 3-box vs. 3-box + negative background points + slice-range clamping + bidirectional logit fusion + 3D largest-component & morphological hole filling.",
+    deps: ["T8", "T6"],
+    verify: "Segmented eyeball volume falls strictly within physiological `[5.5, 7.8] cm3`, eliminates lens interior hole and slice-12 leakage, and passes visual QA."
+  },
+  {
+    id: "T10", phase: 2, track: "mvp", effort: "5h",
+    title: "Cross-sequence benchmark: Anisotropic eAX T2W (3 mm) vs. 3D AX MPRAGE T1 (160 slices)",
+    desc: "Segment identical orbital/facial landmarks on `SRS00004` (3.0 mm slice thickness) vs. `SRS00001` (`3D AX MPRAGE T1`, 160 slices) and quantify staircase distortion and 3D surface fidelity.",
+    deps: ["T4", "T9"],
+    verify: "Quantitative comparison table & 3D surface renders document through-plane smoothness gain and confirm `3D AX MPRAGE T1` as canonical geometric reference."
+  },
+  {
+    id: "T11", phase: 2, track: "mvp", effort: "6h",
+    title: "Multi-contrast rigid/affine co-registration (T2W + FLAIR -> 3D T1 frame)",
+    desc: "Co-register `eAX T2W` and `SAG FLAIR 3D` into the `3D AX MPRAGE T1` millimeter space via SimpleITK Mattes Mutual Information so fluid-bright T2 and anatomy-sharp T1 align sub-voxel.",
+    deps: ["T4", "T10"],
+    verify: "Normalized Mutual Information improves post-registration; checkerboard & edge-overlay QC figures verify sub-voxel eyeball/skull alignment; `phase2_report.html` generated."
+  },
+
+  // Phase 3
+  {
+    id: "T12", phase: 3, track: "mvp", effort: "6h",
+    title: "Segment bilateral eyeballs, optic nerves & orbital fat (T1+T2 fused)",
+    desc: "Generate 3D masks for `eyeball_l`, `eyeball_r`, optic nerves, and retro-orbital fat matching `middleres_Eyes_l/r_simpleShape` in Maya v15.",
+    deps: ["T9", "T11", "T6"],
+    verify: "Both globes lie in `[5.5, 7.8] cm3`, left-right volume asymmetry `< 8%`, zero inter-label overlap, and inter-pupillary distance matches physiological bounds."
+  },
+  {
+    id: "T13", phase: 3, track: "mvp", effort: "6h",
+    title: "Segment craniofacial skin envelope & subcutaneous adipose layer",
+    desc: "Extract watertight head/face soft-tissue outer envelope (`skin_and_subcutis`) and cheek/malar fat depth from `3D AX MPRAGE T1` matching `skin_verts` in Maya v15.",
+    deps: ["T11", "T6"],
+    verify: "Soft-tissue thickness at glabella, malar cheek, and pogonion aligns with cited De Greef (2006) clinical ranges; SFU REB anonymization policy respected in public visuals."
+  },
+  {
+    id: "T14", phase: 3, track: "mvp", effort: "7h",
+    title: "Segment rigid skeletal anchors: Skull, Maxilla, Mandible & Teeth/Airway",
+    desc: "Segment `skull` (cranium/frontal bone/orbital rims/maxilla), articulated `mandible` (jaw), and dental/oral airway boundary corresponding to `skull_verts`, `jaw_verts`, `teeth_up/down` in v15.",
+    deps: ["T11", "T13"],
+    verify: "Bone masks sit strictly internal to skin envelope (0 skin penetration); skull & mandible centroids and bicondylar/inter-orbital widths pass anatomical checks."
+  },
+  {
+    id: "T15", phase: 3, track: "mvp", effort: "10h",
+    title: "Segment Maya v15 priority muscles: OOR, OOC, Frontalis + Masseter/Temporalis/Tongue",
+    desc: "Segment Tier-1 priority muscles (**OOR**, **OOC L/R**, **Frontalis**, **Tongue**) and Tier-2 muscles (**Masseter Deep**, **Temporalis L/R**, **Zygomaticus/Buccinator** regions) using multi-slice MedSAM2 + anatomical T1/T2 priors & skull/skin constraints.",
+    deps: ["T11", "T12", "T14"],
+    verify: "All Tier-1 priority v15 tissues + achievable Tier-2 muscles segmented with bilateral symmetry `< 15%`, documented MRI visibility limits for thin mimetic sheets (frontalis/OOC), and human visual QA sign-off."
+  },
+  {
+    id: "T16", phase: 3, track: "mvp", effort: "6h",
+    title: "MRI Segmentation SOTA Benchmark: MedSAM (2D) vs. MedSAM2 (3D) vs. Auto-3D Baseline",
+    desc: "Compare 2D MedSAM, 3D MedSAM2 (prompt-engineered), and an automated 3D medical baseline (e.g., TotalSegmentator MR / multi-contrast intensity-atlas baseline) on Dice, IoU, HD95 (mm), ASSD (mm), topology, and RTX 5080 vs. CPU latency.",
+    deps: ["T12", "T13", "T14", "T15"],
+    verify: "Quantitative benchmark CSV + bar/violin charts published; runtime speedup on RTX 5080 vs. CPU logged reproducibly."
+  },
+  {
+    id: "T17", phase: 3, track: "mvp", effort: "7h",
+    title: "Reconstruct watertight 3D surface meshes & conformal volumetric tet meshes",
+    desc: "Convert multi-tissue SUB-001 NIfTI labels into smoothed watertight surface meshes (`.stl`/`.ply`) and conformal volumetric tetrahedral meshes (`.vtu`/`.msh`) in physical `mm`.",
+    deps: ["T12", "T13", "T14", "T15"],
+    verify: "0 self-intersections, watertight surfaces, positive Jacobian (`det(J) > 0`) on 100% of tetrahedra, and `< 2%` volume drift between voxel mask and surface mesh."
+  },
+  {
+    id: "T18", phase: 3, track: "mvp", effort: "4h",
+    title: "Automated Craniofacial Anatomy & Mesh QA Report (`src/qa_mri_anatomy.py`)",
+    desc: "One-command QA runner generating orthogonal multi-tissue overlays, 3D cutaway turntables (SFU REB compliant), bilateral symmetry tables, and soft-tissue depth maps.",
+    deps: ["T16", "T17"],
+    verify: "`qa_mri_anatomy.py` exits non-zero on any threshold failure and generates complete `phase3_report.html`."
+  },
+
+  // Phase 4
+  {
+    id: "T19", phase: 4, track: "mvp", effort: "5h",
+    title: "3D Craniofacial Landmark Extractor (Farkas + Maya v15 Landmark Bridge)",
+    desc: "Extract canonical 3D craniofacial landmarks (nasion, pronasale, subnasale, bilateral canthi, cheilion, pogonion, zygion, gonion) on SUB-001 MRI and map directly to `v15_rest_landmarks.json` (`oor`, `ooc_l`, `ooc_r`, `frontalis`, `jaw01_rot`).",
+    deps: ["T13", "T14", "T17"],
+    verify: "Landmark extraction repeatability `< 1.0 mm` under noise perturbation; 1-to-1 correspondence JSON links MRI landmarks to C7/v15 `landmarks` `(300, 3)`."
+  },
+  {
+    id: "T20", phase: 4, track: "mvp", effort: "7h",
+    title: "Heterogeneous MRI-to-Simulation Spatial Registration Engine",
+    desc: "Build skull-anchored canonical anatomical frame (`mm`), explicit Maya `cm -> mm` scaling (`scene_unit_mm`), landmark Procrustes alignment, and multi-scale rigid + similarity ICP between SUB-001 MRI and Maya v15 / C7 meshes.",
+    deps: ["T14", "T17", "T19"],
+    verify: "Known rigid/similarity synthetic transform test recovers rotation `< 0.1 deg`, translation `< 0.05 mm`, `det(R) = +1`; skull-anchor ICP residual logged on real SUB-001 vs. v15."
+  },
+  {
+    id: "T21", phase: 4, track: "mvp", effort: "6h",
+    title: "Automated Error Metrics I — Structural Integrity & Volumetric Fidelity",
+    desc: "Implement `src/error_metrics.py` structural suite: Dice, IoU, HD95 (mm), ASSD (mm), signed surface-to-surface error map, skin-to-skull thickness error, and volumetric Jacobian distortion `|det(F) - 1|`.",
+    deps: ["T17", "T20"],
+    verify: "Unit tests verify exact `0.0` distance / `1.0` Dice on identity, exact known error on analytic sphere/box shifts, and monotonic response under controlled perturbations."
+  },
+  {
+    id: "T22", phase: 4, track: "mvp", effort: "5h",
+    title: "Automated Error Metrics II — Landmark Kinematics & Soft-Tissue Motion",
+    desc: "Implement 3D landmark RMSE (mm), per-axis AP/ML/SI decomposition, Procrustes shape residual, dense 3D displacement endpoint error (EPE), directional cosine similarity, and temporal trajectory DTW / Pearson-r.",
+    deps: ["T19", "T20"],
+    verify: "Unit tests confirm exact recovery on synthetic sinusoidal/AU12 trajectories and clean regional breakdown (OOR, OOC, frontalis, jaw, cheek)."
+  },
+  {
+    id: "T23", phase: 4, track: "mvp", effort: "5h",
+    title: "Automated Error Metrics III — Energy Dynamics & sEMG Alignment Hook",
+    desc: "Implement Neo-Hookean/Ogden internal strain-energy density proxy from 3D deformation gradients, kinetic/potential energy curves, bone-penetration penalty, and wire `src/semg_placeholder.py` hook.",
+    deps: ["T6", "T21", "T22", "T5"],
+    verify: "Strain energy is strictly zero at rest (`F = I`), strictly positive under deformation, detects inverted elements, and preserves honest `placeholder_pending_teammate` sEMG output."
+  },
+  {
+    id: "T24", phase: 4, track: "mvp", effort: "5h",
+    title: "MVP v0.1 Checkpoint: End-to-End Automated MRI Validation CLI Pipeline",
+    desc: "Integrate anonymized MRI ground truth + C7_RenderBench/Maya v15 adapter -> skull-anchored registration -> all 3 metric pillars -> JSON/CSV bundle + PyVista 3D signed-error heatmap renders.",
+    deps: ["T18", "T21", "T22", "T23"],
+    verify: "Single CLI command runs end-to-end with zero manual intervention, passes `scripts/verify.py`, and generates `phase4_report.html`."
+  },
+
+  // Phase 5
+  {
+    id: "T25", phase: 5, track: "core", effort: "6h",
+    title: "Dynamic / Multi-Pose Facial MRI Preprocessing & Temporal Sync",
+    desc: "Preprocess open-access real-time/multi-pose facial MRI (e.g., speech/expression cine sequences) with intensity normalization, motion-artifact QC, and standardized temporal sampling (`s`).",
+    deps: ["T5", "T11"],
+    verify: "Loader exports clean frame tensors + timestamps (`s`), flags corrupted frames automatically, and passes unit tests."
+  },
+  {
+    id: "T26", phase: 5, track: "core", effort: "8h",
+    title: "Extract Biological Soft-Tissue Motion via Deformable Image Registration (DIR)",
+    desc: "Run SimpleITK BSpline/Demons deformable registration between neutral and posed/dynamic MRI frames to recover dense biological soft-tissue displacement `u(x)` and strain `F = I + grad(u)` fields.",
+    deps: ["T25", "T17"],
+    verify: "Inverse-consistency error `< 1.0 mm`, `det(F) > 0` across 99.5%+ tissue interior, and warping neutral mask onto target frame raises Dice significantly."
+  },
+  {
+    id: "T27", phase: 5, track: "core", effort: "6h",
+    title: "C7_RenderBench Ziva VFX 2.2 & Maya 2023 v15 Trajectory Adapter (`src/sim_adapter.py`)",
+    desc: "Build production loader for all `C7_RenderBench_v1_Shared` Tier-A/B Ziva FEM sequences (`AU12`, `AU12L`, `AU22`, `AU25`, `happy_compound`, `head_shake`, `phoneme_AA/EH/N`) plus Maya 2023 MCP read-only mesh exporter for `neutral 260825 v15`.",
+    deps: ["T2", "T20", "T24"],
+    verify: "All 9 Tier-A + 3 Tier-B sequences load in verified `mm`, `jaw_matrix` orthogonality verified, and Maya v15 priority muscle list cross-checked against `static_muscles.npz`."
+  },
+  {
+    id: "T28", phase: 5, track: "core", effort: "6h",
+    title: "Quantitative Alignment Study 1: Static Structural Integrity (v15 vs. SUB-001 MRI)",
+    desc: "Quantify anatomical fidelity of our lab's Maya v15 neutral anatomy (skull, mandible, eyeballs, OOR, OOC, frontalis, skin depth) against SUB-001 3D T1+T2 MRI ground truth.",
+    deps: ["T21", "T24", "T27"],
+    verify: "Publication-grade structural error tables, per-tissue Dice/HD95/ASSD, soft-tissue depth error map, and regional bias breakdown exported."
+  },
+  {
+    id: "T29", phase: 5, track: "core", effort: "7h",
+    title: "Quantitative Alignment Study 2: Dynamic Landmark Kinematics & Volumetric Motion",
+    desc: "Compare C7 Ziva VFX 2.2 trajectories (`AU12`, `AU22`, `AU25`, `phoneme_AA/EH/N`) against biological DIR motion fields & dynamic facial MRI kinematics (OOR lip funneling/pulling, jaw hinge, tongue/cheek motion).",
+    deps: ["T22", "T26", "T27"],
+    verify: "Trajectory RMSE, DTW alignment, regional kinematic decomposition (OOR/OOC/frontalis/jaw), and internal vs. surface motion accuracy plotted."
+  },
+  {
+    id: "T30", phase: 5, track: "core", effort: "5h",
+    title: "Quantitative Alignment Study 3: Energy Dynamics & Physiological Plausibility",
+    desc: "Evaluate Neo-Hookean strain-energy curves, volume conservation (`det(F)` drift), bone-skin clearance, and physiological strain bounds across Ziva expressions, reserving synchronized panel for sEMG onset timing.",
+    deps: ["T23", "T26", "T29"],
+    verify: "Energy & `det(F)` plots verify physical stability across all C7 sequences; sEMG timing slot cleanly renders placeholder banner (no fake data)."
+  },
+  {
+    id: "T31", phase: 5, track: "core", effort: "5h",
+    title: "Uncertainty Quantification, Noise & Anisotropic Slice-Thickness Sensitivity",
+    desc: "Propagate MRI segmentation boundary uncertainty (`±0.5–1.5 mm`), landmark placement jitter, and `1 mm` vs. `3 mm` slice thickness via Monte Carlo sampling to place 95% confidence intervals on all metrics.",
+    deps: ["T28", "T29", "T30"],
+    verify: "Bootstrap / Monte Carlo 95% CIs attached to every headline metric; `phase5_report.html` generated with error bars and sensitivity curves."
+  },
+
+  // Phase 6
+  {
+    id: "T32", phase: 6, track: "core", effort: "8h",
+    title: "Build Standardized SOTA Facial Benchmark Harness (Physics / Kinematics / Learning)",
+    desc: "Implement fair unified evaluation harness comparing: (1) Lab Ziva VFX 2.2 FEM (`v15`), (2) Classic Physics literature bounds (Sifakis 2005, Cong 2015, Phace 2017), (3) Kinematics (Linear FACS/C7 LBS, FLAME 2017, ICT FaceKit, Animatomy), and (4) Learning (Yang INR/GPFM, C7 Transformer VAE & FEM Residual Surrogate).",
+    deps: ["T24", "T27"],
+    verify: "All executable baselines evaluated on identical anatomical frames & metrics in `mm`; literature-only baselines clearly tagged as published reference bounds (zero hallucination)."
+  },
+  {
+    id: "T33", phase: 6, track: "core", effort: "6h",
+    title: "Head-to-Head SOTA Quantitative Comparison & Statistical Significance Suite",
+    desc: "Run paired statistical tests (Wilcoxon signed-rank / paired t-test, Holm-Bonferroni correction, bootstrap 95% CIs, Cohen's d) contrasting surface accuracy vs. deep volumetric fidelity, volume preservation, and energy stability.",
+    deps: ["T28", "T29", "T30", "T32"],
+    verify: "Complete LaTeX/CSV SOTA leaderboard + statistical significance matrix + radar/trade-off plots (Accuracy vs. Volumetric Fidelity vs. Runtime) verified by pytest."
+  },
+  {
+    id: "T34", phase: 6, track: "core", effort: "5h",
+    title: "Anatomical Failure-Mode & Residual Diagnostics for Simulation Team",
+    desc: "Rank anatomical divergence hotspots (e.g., OOR lip rolling, OOC orbital sliding, nasolabial fold, mandible-masseter coupling, teeth alignment) and produce actionable biomechanical calibration recommendations.",
+    deps: ["T33"],
+    verify: "Automated hotspot ranking JSON + regional cutaway figures pinpoint top-5 error regions with concrete physical hypotheses."
+  },
+  {
+    id: "T35", phase: 6, track: "core", effort: "5h",
+    title: "T3 Cross-Model Blind Scientific Audit (`scripts/prepare_blind_review.py`)",
+    desc: "Generate sanitized evidence-split T3 blind review packet (raw equations, unit conversions, registration math, statistical tests — zero PHI, zero author bias) and resolve all audit findings before Phase 7 freeze.",
+    deps: ["T31", "T33", "T34"],
+    verify: "Blind packet passes PHI/whitelist gate; audit findings resolved with regression tests + ADR updates; `phase6_report.html` generated."
+  },
+
+  // Phase 7
+  {
+    id: "T36", phase: 7, track: "val", effort: "7h",
+    title: "Author Reproducible SFU REB In-Vivo MRI (+ sEMG Placeholder) Protocol",
+    desc: "Write `docs/invivo_validation_protocol.md` & `phase_report/invivo_protocol.html`: 3T scanner sequences (`0.8 mm` isotropic 3D T1-MPRAGE, T2-SPACE, dynamic 2D/3D cine bSSFP), FACS expression battery (`AU12`, `AU22`, `AU25`, `AU1/2` frontalis, `AU6/43` OOC), MR-safe fiducials, head stabilization, trigger/sync spec for future MR-compatible sEMG, SFU REB ethics/anonymization SOP, and QC gates.",
+    deps: ["T4", "T10", "T31", "T5"],
+    verify: "Protocol checklist covers scanner parameters, participant safety, SFU REB de-identification & non-re-identification consent terms, FACS cue timing, and sEMG hardware sync interface."
+  },
+  {
+    id: "T37", phase: 7, track: "val", effort: "8h",
+    title: "Compile Formal Academic Validation Report (Publication-Ready)",
+    desc: "Produce `docs/academic_validation_report.md` and `phase_report/academic_validation_report.html` (+ LaTeX-ready tables/figures): Abstract, Related Work (SOTA taxonomy), MRI Ground-Truth Pipeline, Quantitative Alignment Results, SOTA Benchmarks, Uncertainty & Failure Modes, SFU REB Ethics Statement, and sEMG Integration Roadmap.",
+    deps: ["T33", "T35", "T36"],
+    verify: "Every numerical claim traces programmatically to verified Phase 1–6 JSON outputs (anti-hallucination test passes); all figures high-DPI & anonymized."
+  },
+  {
+    id: "T38", phase: 7, track: "val", effort: "8h",
+    title: "Build Interactive 3D Biological Validation Demo App (`src/phase7_demo_app.py`)",
+    desc: "Create interactive PyVista/Web workbench: orthogonal MRI slice browser, 3D v15 tissue transparency toggles (OOR, OOC, frontalis, skull, mandible, eyeballs), simulation-vs-MRI signed error heatmap, expression scrubber (`AU12`/`AU22`/`AU25`/`phoneme_AA`), SOTA baseline switcher, and sEMG placeholder panel.",
+    deps: ["T24", "T29", "T33"],
+    verify: "Launches cleanly via single CLI command (`--smoke` passes headless in CI), smoothly scrubs expressions, respects SFU REB visual anonymization, and renders all panels error-free."
+  },
+  {
+    id: "T39", phase: 7, track: "val", effort: "6h",
+    title: "Generate SIGGRAPH-Style Showcase Video & Self-Contained Phase Reports",
+    desc: "Render narrated/captioned showcase MP4 & GIF turntables (`src/generate_showcase_video.py`) and assemble `phase_report/prototype_demo.html`, `executive_summary.html`, `qa_notes.html`, and `phase7_report.html`.",
+    deps: ["T37", "T38"],
+    verify: "`tests/test_reports_self_contained.py` passes with 0 broken links/missing assets; video plays cleanly with SFU REB anonymization notice."
+  },
+  {
+    id: "T40", phase: 7, track: "val", effort: "4h",
+    title: "Final Reproducibility Freeze, Teammate sEMG Handover & GitHub Release",
+    desc: "Verify clean-room reproduction, freeze `requirements.txt`, audit zero PHI across full git tree, finalize `README.md` + teammate sEMG drop-in guide, and push final release to `zhiyunrichardpeng/proj-b1-sEMG-MRI`.",
+    deps: ["T36", "T37", "T38", "T39"],
+    verify: "`scripts/verify.py` + `scripts/ratchet.py --self-test` pass 100%; zero PHI/medical binaries in git history; all 40 tasks green in `project_plan.html`."
+  }
+];
+
+const STORAGE_KEY = "proj_b1_mri_plan_v1";
+const DEFAULT_TASK_STATE = {
+  T1: { status: "done", owner: "Richard", note: "Repo scaffold, T0-T5 gates, SFU REB ADRs, Maya 2023 MCP bridge, project_plan.html & GitHub push verified" }
+};
+let userState = JSON.parse(JSON.stringify(DEFAULT_TASK_STATE));
+let selectedTaskId = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      userState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_TASK_STATE)), JSON.parse(raw));
+    }
+  } catch (e) { userState = JSON.parse(JSON.stringify(DEFAULT_TASK_STATE)); }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userState)); } catch (e) {}
+}
+
+function getTaskState(id) {
+  return userState[id] || { status: "pending", owner: "", note: "" };
+}
+
+function setTaskField(id, field, value) {
+  if (!userState[id]) userState[id] = { status: "pending", owner: "", note: "" };
+  userState[id][field] = value;
+  saveState();
+  renderStats();
+  updateCardClass(id);
+  renderDAG();
+}
+
+function updateCardClass(id) {
+  const el = document.getElementById("card-" + id);
+  if (!el) return;
+  const st = getTaskState(id).status;
+  el.classList.remove("status-pending", "status-in_progress", "status-done", "status-blocked");
+  el.classList.add("status-" + st);
+}
+
+const DEPENDENTS = {};
+TASKS.forEach(t => DEPENDENTS[t.id] = []);
+TASKS.forEach(t => t.deps.forEach(d => { if (DEPENDENTS[d]) DEPENDENTS[d].push(t.id); }));
+
+function getAncestors(id, visited = new Set()) {
+  const t = TASKS.find(x => x.id === id);
+  if (!t) return visited;
+  t.deps.forEach(d => {
+    if (!visited.has(d)) { visited.add(d); getAncestors(d, visited); }
+  });
+  return visited;
+}
+
+function getDescendants(id, visited = new Set()) {
+  (DEPENDENTS[id] || []).forEach(c => {
+    if (!visited.has(c)) { visited.add(c); getDescendants(c, visited); }
+  });
+  return visited;
+}
+
+function renderStats() {
+  const total = TASKS.length;
+  let done = 0, inProg = 0, blocked = 0, mvpTotal = 0, mvpDone = 0, totalHours = 0;
+  TASKS.forEach(t => {
+    const st = getTaskState(t.id).status;
+    if (st === "done") done++;
+    if (st === "in_progress") inProg++;
+    if (st === "blocked") blocked++;
+    if (t.track === "mvp") {
+      mvpTotal++;
+      if (st === "done") mvpDone++;
+    }
+    totalHours += parseInt(t.effort, 10) || 0;
+  });
+  const pct = Math.round((done / total) * 100);
+  const mvpPct = Math.round((mvpDone / mvpTotal) * 100);
+
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Overall Completion</div>
+      <div class="stat-value">${done} / ${total} <span style="font-size:16px;color:var(--muted)">(${pct}%)</span></div>
+      <div class="stat-sub">${inProg} in progress &middot; ${blocked} blocked</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">MVP v0.1 Progress (T1–T24)</div>
+      <div class="stat-value">${mvpDone} / ${mvpTotal} <span style="font-size:16px;color:var(--muted)">(${mvpPct}%)</span></div>
+      <div class="stat-sub">Multi-Tissue MRI Atlas + Automated Error-Metric Pipeline</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${mvpPct}%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Estimated Eng. Effort</div>
+      <div class="stat-value">~${totalHours}h</div>
+      <div class="stat-sub">~${Math.round(totalHours/35)}–${Math.ceil(totalHours/25)} dev-weeks (full T1–T40)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Verification &amp; Ethics Gates</div>
+      <div class="stat-value">100%</div>
+      <div class="stat-sub">All 40 tasks have T0–T5 gates &amp; SFU REB PHI checks</div>
+    </div>
+  `;
+}
+
+function populatePhaseFilter() {
+  const sel = document.getElementById("phaseFilter");
+  PHASES.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = String(p.id);
+    opt.textContent = p.name;
+    sel.appendChild(opt);
+  });
+}
+
+function renderTasks() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const phaseVal = document.getElementById("phaseFilter").value;
+  const trackVal = document.getElementById("trackFilter").value;
+  const statusVal = document.getElementById("statusFilter").value;
+
+  const container = document.getElementById("taskContainer");
+  container.innerHTML = "";
+
+  const ancestors = selectedTaskId ? getAncestors(selectedTaskId) : new Set();
+  const descendants = selectedTaskId ? getDescendants(selectedTaskId) : new Set();
+
+  PHASES.forEach(phase => {
+    if (phaseVal !== "all" && String(phase.id) !== phaseVal) return;
+
+    const matching = TASKS.filter(t => {
+      if (t.phase !== phase.id) return false;
+      if (trackVal !== "all" && t.track !== trackVal) return false;
+      const st = getTaskState(t.id);
+      if (statusVal !== "all" && st.status !== statusVal) return false;
+      if (q) {
+        const hay = `${t.id} ${t.title} ${t.desc} ${t.verify} ${st.owner} ${st.note}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (matching.length === 0) return;
+
+    const sec = document.createElement("section");
+    sec.className = "phase-section";
+    sec.innerHTML = `
+      <div class="phase-header">
+        <h3>
+          <span class="phase-badge" style="background:${phase.soft};color:${phase.color}">Phase ${phase.id}</span>
+          ${phase.name.replace(/^Phase \d+: /, "")}
+        </h3>
+        <span class="phase-goal">${phase.goal}</span>
+      </div>
+      <div class="task-grid" id="phase-grid-${phase.id}"></div>
+    `;
+    container.appendChild(sec);
+    const grid = sec.querySelector(`#phase-grid-${phase.id}`);
+
+    matching.forEach(t => {
+      const st = getTaskState(t.id);
+      const card = document.createElement("article");
+      let hiClass = "";
+      if (selectedTaskId === t.id) hiClass = "highlight-selected";
+      else if (ancestors.has(t.id)) hiClass = "highlight-upstream";
+      else if (descendants.has(t.id)) hiClass = "highlight-downstream";
+
+      card.id = "card-" + t.id;
+      card.className = `task-card status-${st.status} ${hiClass}`;
+
+      const trackLabel = t.track === "mvp" ? ["MVP v0.1", "tag-mvp"] :
+                         t.track === "core" ? ["Core v0.2", "tag-core"] : ["Protocol & Demo", "tag-val"];
+
+      const depsHtml = t.deps.length
+        ? t.deps.map(d => `<button class="dep-chip" title="Jump to ${d}" onclick="focusTask('${d}')">${d}</button>`).join("")
+        : `<span class="dep-none">None (can start immediately)</span>`;
+
+      const unlocks = DEPENDENTS[t.id] || [];
+      const unlocksHtml = unlocks.length
+        ? unlocks.map(u => `<button class="dep-chip down" title="Jump to ${u}" onclick="focusTask('${u}')">${u}</button>`).join("")
+        : `<span class="dep-none">Final deliverable</span>`;
+
+      card.innerHTML = `
+        <div class="task-top">
+          <div class="task-id-group">
+            <span class="task-id" title="Click to trace dependencies" onclick="selectTask('${t.id}')">${t.id}</span>
+            <span class="tag ${trackLabel[1]}">${trackLabel[0]}</span>
+            <span class="tag tag-effort">Est. ${t.effort}</span>
+          </div>
+          <select class="status-select" aria-label="Status for ${t.id}" onchange="setTaskField('${t.id}', 'status', this.value)">
+            <option value="pending" ${st.status === "pending" ? "selected" : ""}>Pending</option>
+            <option value="in_progress" ${st.status === "in_progress" ? "selected" : ""}>In Progress</option>
+            <option value="done" ${st.status === "done" ? "selected" : ""}>Done</option>
+            <option value="blocked" ${st.status === "blocked" ? "selected" : ""}>Blocked</option>
+          </select>
+        </div>
+        <h4 class="task-title">${t.title}</h4>
+        <p class="task-desc">${t.desc}</p>
+        <div class="verify-box">
+          <span class="v-label">Verification Gate (Done Criteria)</span>
+          ${t.verify}
+        </div>
+        <div class="deps-row"><strong>Prereqs:</strong> ${depsHtml}</div>
+        <div class="deps-row"><strong>Unlocks:</strong> ${unlocksHtml}</div>
+        <div class="collab-row">
+          <input class="owner-input" type="text" placeholder="Owner..." value="${escapeHtml(st.owner)}" onchange="setTaskField('${t.id}', 'owner', this.value)" />
+          <input class="note-input" type="text" placeholder="Meeting notes / blockers..." value="${escapeHtml(st.note)}" onchange="setTaskField('${t.id}', 'note', this.value)" />
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  });
+
+  if (!container.innerHTML) {
+    container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted)">No tasks match the current filters.</div>`;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderDAG() {
+  const svg = document.getElementById("dagSvg");
+  const colWidth = 172;
+  const colPad = 14;
+  const nodeW = 140;
+  const nodeH = 44;
+  const topPad = 42;
+  const rowGap = 56;
+
+  const phaseGroups = {};
+  PHASES.forEach(p => phaseGroups[p.id] = []);
+  TASKS.forEach(t => phaseGroups[t.phase].push(t));
+
+  const maxRows = Math.max(...PHASES.map(p => phaseGroups[p.id].length));
+  const width = PHASES.length * colWidth + 24;
+  const height = topPad + maxRows * rowGap + 20;
+  svg.setAttribute("width", width);
+  svg.setAttribute("height", height);
+
+  const pos = {};
+  PHASES.forEach((p, colIdx) => {
+    const x = colPad + colIdx * colWidth;
+    phaseGroups[p.id].forEach((t, rowIdx) => {
+      const y = topPad + rowIdx * rowGap;
+      pos[t.id] = { x, y, cx: x + nodeW / 2, cy: y + nodeH / 2, right: x + nodeW, left: x };
+    });
+  });
+
+  const ancestors = selectedTaskId ? getAncestors(selectedTaskId) : new Set();
+  const descendants = selectedTaskId ? getDescendants(selectedTaskId) : new Set();
+  const hasSel = Boolean(selectedTaskId);
+
+  let html = `<defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cbd5e1"></path>
+    </marker>
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"></path>
+    </marker>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f9d58"></path>
+    </marker>
+  </defs>`;
+
+  PHASES.forEach((p, idx) => {
+    const x = colPad + idx * colWidth;
+    html += `<rect x="${x}" y="6" width="${nodeW}" height="24" rx="6" fill="${p.soft}" />`;
+    html += `<text x="${x + nodeW/2}" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="${p.color}">Phase ${p.id}</text>`;
+  });
+
+  TASKS.forEach(t => {
+    const to = pos[t.id];
+    t.deps.forEach(dId => {
+      const from = pos[dId];
+      if (!from || !to) return;
+      let cls = "dag-edge";
+      let marker = "url(#arrow)";
+      if (hasSel) {
+        const isUp = (t.id === selectedTaskId || ancestors.has(t.id)) && (ancestors.has(dId) || dId === selectedTaskId);
+        const isDown = (dId === selectedTaskId || descendants.has(dId)) && descendants.has(t.id);
+        if (isUp) { cls += " upstream"; marker = "url(#arrow-up)"; }
+        else if (isDown) { cls += " downstream"; marker = "url(#arrow-down)"; }
+        else { cls += " dim"; }
+      }
+      let path;
+      if (from.x === to.x) {
+        const bendX = from.right + 14;
+        path = `M ${from.right} ${from.cy} C ${bendX} ${from.cy}, ${bendX} ${to.cy}, ${to.right} ${to.cy}`;
+      } else {
+        const dx = Math.max(24, (to.left - from.right) * 0.45);
+        path = `M ${from.right} ${from.cy} C ${from.right + dx} ${from.cy}, ${to.left - dx} ${to.cy}, ${to.left} ${to.cy}`;
+      }
+      html += `<path class="${cls}" d="${path}" marker-end="${marker}" />`;
+    });
+  });
+
+  TASKS.forEach(t => {
+    const p = pos[t.id];
+    const st = getTaskState(t.id).status;
+    let nodeCls = "dag-node";
+    if (hasSel) {
+      if (t.id === selectedTaskId) nodeCls += " selected";
+      else if (ancestors.has(t.id)) nodeCls += " upstream";
+      else if (descendants.has(t.id)) nodeCls += " downstream";
+      else nodeCls += " dim";
+    }
+    const fill = st === "done" ? "#dcfce7" :
+                 st === "in_progress" ? "#dbeafe" :
+                 st === "blocked" ? "#fee2e2" : "#ffffff";
+    const stroke = t.track === "mvp" ? "#2563eb" : t.track === "core" ? "#7c3aed" : "#0d9488";
+    const shortTitle = t.title.length > 20 ? t.title.slice(0, 19) + "…" : t.title;
+    const statusDot = st === "done" ? "#0f9d58" : st === "in_progress" ? "#2563eb" : st === "blocked" ? "#dc2626" : "#cbd5e1";
+
+    html += `
+      <g class="${nodeCls}" onclick="focusTask('${t.id}')">
+        <rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+        <circle cx="${p.x + nodeW - 11}" cy="${p.y + 12}" r="4" fill="${statusDot}" />
+        <text x="${p.x + 9}" y="${p.y + 16}" font-size="11.5" font-weight="800" fill="#0f172a">${t.id}</text>
+        <text x="${p.x + 9}" y="${p.y + 33}" font-size="10.5" fill="#475569">${escapeHtml(shortTitle)}</text>
+      </g>
+    `;
+  });
+
+  svg.innerHTML = html;
+}
+
+function selectTask(id) {
+  selectedTaskId = (selectedTaskId === id) ? null : id;
+  updateSelectionBanner();
+  renderDAG();
+  renderTasks();
+}
+
+function focusTask(id) {
+  selectedTaskId = id;
+  updateSelectionBanner();
+  renderDAG();
+  renderTasks();
+  const el = document.getElementById("card-" + id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function clearSelection() {
+  selectedTaskId = null;
+  updateSelectionBanner();
+  renderDAG();
+  renderTasks();
+}
+
+function updateSelectionBanner() {
+  const banner = document.getElementById("selectionBanner");
+  const text = document.getElementById("selectionText");
+  if (!selectedTaskId) {
+    banner.classList.remove("active");
+    return;
+  }
+  const t = TASKS.find(x => x.id === selectedTaskId);
+  const anc = Array.from(getAncestors(selectedTaskId));
+  const des = Array.from(getDescendants(selectedTaskId));
+  text.innerHTML = `<strong>Selected ${t.id}: ${escapeHtml(t.title)}</strong> &mdash; ${anc.length} upstream prerequisite(s) highlighted in amber, ${des.length} downstream task(s) highlighted in green.`;
+  banner.classList.add("active");
+}
+
+function exportState() {
+  const payload = { exportedAt: new Date().toISOString(), project: "Project B1 MRI Validation", tasks: userState };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "proj_b1_mri_progress.json";
+  a.click();
+}
+
+function importState(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data && data.tasks) {
+        userState = data.tasks;
+        saveState();
+        renderStats();
+        renderDAG();
+        renderTasks();
+        alert("Imported progress successfully!");
+      }
+    } catch (e) { alert("Invalid JSON file."); }
+  };
+  reader.readAsText(file);
+  evt.target.value = "";
+}
+
+function resetState() {
+  if (!confirm("Reset all task statuses, owners, and notes?")) return;
+  userState = {};
+  saveState();
+  clearSelection();
+  renderStats();
+  renderDAG();
+  renderTasks();
+}
+
+loadState();
+populatePhaseFilter();
+renderStats();
+renderDAG();
+renderTasks();
+
+["searchInput", "phaseFilter", "trackFilter", "statusFilter"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderTasks);
+  document.getElementById(id).addEventListener("change", renderTasks);
+});
+</script>
+</body>
+</html>

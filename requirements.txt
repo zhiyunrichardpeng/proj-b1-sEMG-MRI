@@ -1,0 +1,13 @@
+numpy>=1.26,<3.0
+scipy>=1.12
+pyyaml>=6.0
+matplotlib>=3.8
+pillow>=10.0
+scikit-image>=0.22
+SimpleITK>=2.3
+pydicom>=2.4
+nibabel>=5.2
+trimesh>=4.0
+pyvista>=0.43
+pandas>=2.1
+huggingface_hub>=0.23

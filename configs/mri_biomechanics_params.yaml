@@ -1,0 +1,209 @@
+# Cited Craniofacial MRI, Biomechanics, SFU REB & SOTA Configuration (T6 Baseline)
+# Canonical unit system: mm - s - N - kPa/MPa (ADR-0001)
+
+project:
+  name: "Project B1: Tier-3 Biological Validation & Benchmarks (MRI Track)"
+  repo: "https://github.com/zhiyunrichardpeng/proj-b1-sEMG-MRI"
+  unit_system:
+    length: "mm"
+    time: "s"
+    force: "N"
+    stress: "kPa"
+    volume: "cm3"
+    maya_linear_to_mm: 10.0
+
+ethics_and_privacy:
+  board: "Simon Fraser University Research Ethics Board (SFU REB) / TCPS 2"
+  id_prefix: "SUB-"
+  default_participant_id: "SUB-001"
+  excluded_dicom_studies:
+    - "SDY00000"
+    - "SDY00001"
+    - "SDY00002"
+  excluded_series_descriptions:
+    - "Documents"
+  require_phi_stripping: true
+  require_non_reidentification_notice: true
+  non_reidentification_notice: >-
+    SFU REB Ethics & Privacy Notice: All human participant imaging data in this project is
+    strictly private, de-identified, and referenced solely by anonymized participant numbers
+    (e.g., SUB-001). Raw DICOM/NIfTI volumes are not distributed in this repository. Users of
+    any open-source code, derived metrics, anonymized masks, or visualizations MUST NOT attempt
+    to reconstruct, match, or recover the identity of any research participant.
+
+local_data_paths:
+  # Default machine paths (overridable via environment variables; never committed with data)
+  mri_dicom_root: "C:/Users/zpa18/OneDrive - Simon Fraser University (1sfu)/physically based facial model/Eugene-lab-summer26/MRI Data"
+  c7_renderbench_root: "C:/Users/zpa18/OneDrive - Simon Fraser University (1sfu)/physically based facial model/Eugene-lab-summer26/proj-c7-ai-render-acceleration/C7_RenderBench_v1_Shared"
+  maya_v15_asset: "C:/Users/zpa18/OneDrive - Simon Fraser University (1sfu)/physically based facial model/Eugene-lab-summer26/Maya file asset/different pose as rest pose_auto/neutral 260825 v15 made the teeth MESH.mb"
+
+mri_sequences_sub001:
+  primary_3d_t1:
+    study: "SDY00004"
+    series_folder: "SRS00001"
+    series_number: 301
+    description: "3D AX MPRAGE T1"
+    expected_slices: 160
+    role: "Canonical high-resolution 3D craniofacial anatomy & registration target"
+  jackie_t2_baseline:
+    study: "SDY00004"
+    series_folder: "SRS00004"
+    series_number: 402
+    description: "eAX T2W"
+    expected_slices: 52
+    role: "Jackie MedSAM/MedSAM2 eyeball baseline (high fluid contrast, 3.0 mm slice thickness)"
+  auxiliary_reformats:
+    - { study: "SDY00004", series_folder: "SRS00002", description: "COR REF", expected_slices: 120 }
+    - { study: "SDY00004", series_folder: "SRS00003", description: "SAG REF", expected_slices: 100 }
+    - { study: "SDY00004", series_folder: "SRS00011", description: "SAG FLAIR 3D sFOV", expected_slices: 170 }
+
+priority_tissues_v15:
+  # Tier 1: Direct priority tissues from Maya v15 asset & C7_RenderBench
+  orbicularis_oris:
+    tier: 1
+    code: "OOR"
+    v15_asset_key: "oor_tris / oor_verts"
+    preferred_mri: "3D AX MPRAGE T1"
+    tissue_class: "mimetic_muscle"
+    youngs_modulus_kpa: [15.0, 60.0]
+    poisson_ratio: 0.49
+    citation: "Sifakis et al. (SIGGRAPH 2005); Barbarino et al. (2009)"
+  orbicularis_oculi_l:
+    tier: 1
+    code: "OOC_L"
+    v15_asset_key: "middleres_OrbicularisOculi_l_RENDERShape"
+    preferred_mri: "3D AX MPRAGE T1 + eAX T2W"
+    tissue_class: "mimetic_muscle"
+    youngs_modulus_kpa: [15.0, 50.0]
+    poisson_ratio: 0.49
+    citation: "Sifakis et al. (SIGGRAPH 2005); Ichim et al. (SIGGRAPH 2017)"
+  orbicularis_oculi_r:
+    tier: 1
+    code: "OOC_R"
+    v15_asset_key: "middleres_OrbicularisOculi_r_RENDERShape"
+    preferred_mri: "3D AX MPRAGE T1 + eAX T2W"
+    tissue_class: "mimetic_muscle"
+    youngs_modulus_kpa: [15.0, 50.0]
+    poisson_ratio: 0.49
+    citation: "Sifakis et al. (SIGGRAPH 2005); Ichim et al. (SIGGRAPH 2017)"
+  frontalis:
+    tier: 1
+    code: "FRONTALIS"
+    v15_asset_key: "middleres_Frontalis_RENDERShape"
+    preferred_mri: "3D AX MPRAGE T1"
+    tissue_class: "mimetic_muscle"
+    youngs_modulus_kpa: [15.0, 50.0]
+    poisson_ratio: 0.49
+    citation: "Sifakis et al. (SIGGRAPH 2005); Cong et al. (SIGGRAPH 2015)"
+  skull:
+    tier: 1
+    code: "SKULL"
+    v15_asset_key: "skull_verts / skull_tris"
+    preferred_mri: "3D AX MPRAGE T1"
+    tissue_class: "rigid_bone"
+    youngs_modulus_kpa: [10000000.0, 15000000.0]
+    poisson_ratio: 0.30
+    citation: "Peterson & Dechow (2003); rigid craniofacial registration anchor"
+  mandible:
+    tier: 1
+    code: "MANDIBLE"
+    v15_asset_key: "jaw_verts / jaw_tris / jaw_matrix"
+    preferred_mri: "3D AX MPRAGE T1"
+    tissue_class: "articulated_rigid_bone"
+    youngs_modulus_kpa: [10000000.0, 15000000.0]
+    poisson_ratio: 0.30
+    citation: "Dechow et al. (1993); articulated 6-DOF rigid jaw"
+  skin_and_subcutis:
+    tier: 1
+    code: "SKIN_FAT"
+    v15_asset_key: "skin_verts / skin_tris"
+    preferred_mri: "3D AX MPRAGE T1"
+    tissue_class: "soft_tissue_envelope"
+    youngs_modulus_kpa: [10.0, 100.0]
+    poisson_ratio: 0.48
+    soft_tissue_depth_mm:
+      glabella: [4.5, 7.0]
+      cheek_malar: [9.0, 18.0]
+      pogonion_chin: [9.0, 14.0]
+    citation: "De Greef et al. (2006) Forensic Sci Int; Barbarino et al. (2009)"
+  eyeball_l:
+    tier: 1
+    code: "EYE_L"
+    v15_asset_key: "middleres_Eyes_l_simpleShape / eye_l_verts"
+    preferred_mri: "eAX T2W + 3D AX MPRAGE T1"
+    tissue_class: "orbital_globe"
+    physiological_volume_cm3: [5.5, 7.8]
+    citation: "Hahn et al. (2006) / Bekerman et al. (2014) adult ocular globe MRI volumetry (~6.5-7.2 cm3)"
+  eyeball_r:
+    tier: 1
+    code: "EYE_R"
+    v15_asset_key: "middleres_Eyes_r_simpleShape / eye_r_verts"
+    preferred_mri: "eAX T2W + 3D AX MPRAGE T1"
+    tissue_class: "orbital_globe"
+    physiological_volume_cm3: [5.5, 7.8]
+    citation: "Bekerman et al. (2014) adult ocular globe MRI volumetry (~6.5-7.2 cm3)"
+  tongue:
+    tier: 1
+    code: "TONGUE"
+    v15_asset_key: "tongue_verts / tongue_tris"
+    preferred_mri: "3D AX MPRAGE T1 + eAX T2W"
+    tissue_class: "muscular_hydrostat"
+    youngs_modulus_kpa: [10.0, 40.0]
+    poisson_ratio: 0.495
+    citation: "Gerard et al. (2005) biomechanical tongue FEM"
+  # Tier 2: Extended v15 muscles
+  masseter_deep:
+    tier: 2
+    code: "MASSETER"
+    v15_asset_key: "middleres_MasseterDeep_RENDERShape"
+    preferred_mri: "3D AX MPRAGE T1"
+    tissue_class: "masticatory_muscle"
+    youngs_modulus_kpa: [30.0, 120.0]
+    poisson_ratio: 0.49
+    citation: "Koolstra (2002) masticatory biomechanics"
+  temporalis:
+    tier: 2
+    code: "TEMPORALIS"
+    v15_asset_key: "middleres_Temporalis_l/r_RENDERShape"
+    preferred_mri: "3D AX MPRAGE T1"
+    tissue_class: "masticatory_muscle"
+    youngs_modulus_kpa: [30.0, 120.0]
+    poisson_ratio: 0.49
+    citation: "Koolstra (2002) masticatory biomechanics"
+  zygomaticus_major:
+    tier: 2
+    code: "ZYG_MAJ"
+    v15_asset_key: "middleres_ZygomaticusMajor_l/r_RENDERShape"
+    preferred_mri: "3D AX MPRAGE T1"
+    tissue_class: "mimetic_muscle"
+    youngs_modulus_kpa: [15.0, 60.0]
+    poisson_ratio: 0.49
+    citation: "Sifakis et al. (SIGGRAPH 2005); AU12 primary actuator"
+
+sota_baselines:
+  physics_based:
+    - { id: "ziva_v15_sut", name: "Eugene Lab Ziva VFX 2.2 Volumetric FEM (v15)", venue: "Lab System Under Test (C7_RenderBench)" }
+    - { id: "sifakis_2005", name: "Sifakis et al. MRI Volumetric Facial FEM", venue: "ACM TOG / SIGGRAPH 2005" }
+    - { id: "cong_2015", name: "Cong et al. Anatomical Face Simulation", venue: "ACM TOG / SIGGRAPH 2015" }
+    - { id: "ichim_2017_phace", name: "Ichim et al. Phace", venue: "ACM TOG / SIGGRAPH 2017" }
+  kinematics_based:
+    - { id: "facs_lbs_blendshapes", name: "Linear FACS Blendshapes / LBS", venue: "Industry Baseline (C7 LBS benchmark)" }
+    - { id: "flame_2017", name: "FLAME Articulated 3D Head Model (Li et al.)", venue: "ACM TOG / SIGGRAPH Asia 2017" }
+    - { id: "ict_facekit_2020", name: "USC ICT FaceKit", venue: "USC-ICT 2020" }
+    - { id: "animatomy_2022", name: "Animatomy Muscle Strain-Curve Rig (Choi et al.)", venue: "SIGGRAPH Asia 2022" }
+  learning_based:
+    - { id: "yang_inr_2022_2024", name: "Yang et al. Implicit Neural / Generalized Physical Face", venue: "SIGGRAPH 2022 / SA 2023 / SIGGRAPH 2024" }
+    - { id: "c7_transformer_vae", name: "C7 Transformer VAE Kinematic Surrogate", venue: "Lab Learning Baseline (C7_RenderBench)" }
+    - { id: "c7_fem_residual_surrogate", name: "C7 Learned FEM Residual Surrogate", venue: "Lab Hybrid Physics-ML Baseline (C7_RenderBench)" }
+
+semg_placeholder:
+  status: "placeholder_pending_teammate"
+  default_sampling_rate_hz: 2000.0
+  planned_channels:
+    - "frontalis"
+    - "orbicularis_oculi_l"
+    - "orbicularis_oculi_r"
+    - "zygomaticus_major_l"
+    - "zygomaticus_major_r"
+    - "orbicularis_oris"
+    - "masseter_deep"

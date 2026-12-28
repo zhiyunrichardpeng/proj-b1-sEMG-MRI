@@ -1,0 +1,25 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+exclude = [".venv", ".venv-medsam2", "data", "outputs", "checkpoints", ".local", "phase_report", "MRI-Segmentation"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "I"]
+ignore = ["E501"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+include = ["src", "scripts"]
+exclude = [".venv", ".venv-medsam2", "data", "outputs", "checkpoints", ".local", "phase_report", "MRI-Segmentation", "scripts/maya/enable_maya2023_commandport.py"]
+typeCheckingMode = "basic"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: heavy multi-minute MRI inference, registration, or render tests",
+    "gpu: tests requiring NVIDIA CUDA GPU acceleration",
+    "maya: tests requiring a live Autodesk Maya 2023 MCP session",
+]
