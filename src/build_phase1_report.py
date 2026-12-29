@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _esc(val: Any) -> str:
     return html.escape(str(val))
+
+
+def _short_id(folder: str) -> str:
+    """Compact DICOMDIR folder IDs for display (e.g. `SDY00003` -> `SDY3`, `SRS00000` -> `SRS0`)."""
+    return re.sub(r"^([A-Za-z]+)0*(\d+)$", r"\1\2", folder)
 
 
 def build_phase1_html(participant_id: str = "SUB-001") -> Path:
@@ -67,9 +73,11 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
             if s["series_folder"] in ("SRS00001", "SRS00004") and s["study_folder"] == "SDY00004"
             else ""
         )
+        full_ref = f"{s['study_folder']}/{s['series_folder']}"
+        short_ref = f"{_short_id(s['study_folder'])}/{_short_id(s['series_folder'])}"
         mri_rows.append(
             f"<tr{highlight}>"
-            f"<td><code>{_esc(s['study_folder'])}/{_esc(s['series_folder'])}</code></td>"
+            f"<td><code title='{_esc(full_ref)}'>{_esc(short_ref)}</code></td>"
             f"<td>{_esc(tech.get('SeriesDescription', 'N/A'))}</td>"
             f"<td><code>{sh[0]} × {sh[1]} × {sh[2]}</code></td>"
             f"<td><code>{sp[0]:.3f} × {sp[1]:.3f} × {sp[2]:.3f}</code></td>"
@@ -165,7 +173,8 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
   .pass {{ background:var(--green-soft); color:#065f46; }}
   .badge-t1 {{ background:#dbeafe; color:#1d4ed8; }}
   .badge-t2 {{ background:#f3e8ff; color:#7c3aed; }}
-  code {{ background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }}
+  code {{ background:#f1f5f9; color:#0f172a; padding:1px 5px; border-radius:4px; font-size:12px; }}
+  header code {{ background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.24); }}
 </style>
 </head>
 <body>
@@ -176,6 +185,8 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
     <p>Verified T0–T5 workflow gates, RTX 5080 CUDA MedSAM &amp; MedSAM2 stack, Autodesk Maya 2023 MCP bridge + v15 Ziva asset audit, SFU REB anonymized <code>{participant_id}</code> multi-contrast MRI NIfTI archive, <code>C7_RenderBench_v1_Shared</code> inventory, and schema-locked sEMG placeholder.</p>
     <div class="pills">
       <a class="pill" href="../project_plan.html">Master Plan (T1–T40)</a>
+      <a class="pill" href="phase2_report.html">Phase 2 Report →</a>
+      <a class="pill" href="phase3_report.html">Phase 3 Report →</a>
       <a class="pill" href="../docs/glossary.md">EN↔中文 Glossary</a>
       <span class="pill">Phase 1 Status: 6 / 6 Tasks Verified</span>
       <span class="pill">GPU: {gpu_label} (PyTorch {torch_ver})</span>
@@ -201,7 +212,7 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
       <tbody>
         <tr><td><strong>T1</strong></td><td>Repo architecture, T0–T5 gates, SFU REB ADRs &amp; <code>project_plan.html</code></td><td><span class="badge pass">PASS</span></td><td><code>ratchet.py --self-test</code> caught all 5 injected violations (including PHI/DICOM leak); <code>verify.py</code> passed with 0 lint/type/encoding/PHI regressions and pushed to <code>zhiyunrichardpeng/proj-b1-sEMG-MRI</code>.</td></tr>
         <tr><td><strong>T2</strong></td><td>RTX 5080 PyTorch CUDA + MedSAM/MedSAM2 + Maya 2023 MCP bridge</td><td><span class="badge pass">PASS</span></td><td>PyTorch <code>{torch_ver}</code> on <code>{gpu_label}</code>; <code>MedSAM2_latest.pt</code> ({t2_sum.get('medsam2_size_mb', 0)} MB, fg={t2_sum.get('medsam2_smoke_fg_voxels', 0)}) &amp; <code>medsam_vit_b.pth</code> (375 MB, fg={t2_sum.get('medsam_smoke_fg_pixels', 0)}) passed GPU smoke; Maya 2023 MCP verified 71 tools on port <code>:7001</code>.</td></tr>
-        <tr><td><strong>T3</strong></td><td>SFU REB DICOMDIR audit, PHI stripping &amp; <code>{participant_id}</code> NIfTI export</td><td><span class="badge pass">PASS</span></td><td>Excluded clinical Documents (<code>SDY00000</code>–<code>SDY00002</code>); exported {mri_inv['n_exported_series']} NIfTI-1 volumes with NIfTI <code>descrip=SFU_REB_ANONYMIZED:{participant_id}</code>; recursive PHI audit returned 0 hits.</td></tr>
+        <tr><td><strong>T3</strong></td><td>SFU REB DICOMDIR audit, PHI stripping &amp; <code>{participant_id}</code> NIfTI export</td><td><span class="badge pass">PASS</span></td><td>Excluded clinical Documents (<code>SDY0</code>–<code>SDY2</code>); exported {mri_inv['n_exported_series']} NIfTI-1 volumes with NIfTI <code>descrip=SFU_REB_ANONYMIZED:{participant_id}</code>; recursive PHI audit returned 0 hits.</td></tr>
         <tr><td><strong>T4</strong></td><td>Multi-contrast MRI, Maya v15 <code>.mb</code> &amp; <code>C7_RenderBench</code> geometry audit</td><td><span class="badge pass">PASS</span></td><td>Verified <code>3D AX MPRAGE T1</code> ({_esc(t1_desc)}) vs. Jackie's <code>eAX T2W</code> ({_esc(t2_desc)}); Maya v15 native unit=<code>{maya_unit}</code> ({maya_meshes} meshes, {ziva_nodes.get('zTissue', 0)} zTissue, {ziva_nodes.get('zBone', 0)} zBone, {ziva_nodes.get('zFiber', 0)} zFiber, {ziva_nodes.get('zAttachment', 0)} zAttachment); C7 skull bbox={t4_sum['c7_summary']['skull_bbox_mm']} mm.</td></tr>
         <tr><td><strong>T5</strong></td><td>Open dynamic facial MRI scout + sEMG placeholder contract (<code>ADR-0004</code>)</td><td><span class="badge pass">PASS</span></td><td>Cataloged {len(t5_sum['open_dynamic_mri_datasets'])} open cohorts (primary: USC 75-Speaker Speech rtMRI 83.28 fps); <code>src/semg_placeholder.py</code> passed contract tests returning honest <code>placeholder_pending_teammate</code>.</td></tr>
         <tr><td><strong>T6</strong></td><td>Cited craniofacial biomechanics, v15 tissue &amp; SOTA baseline config</td><td><span class="badge pass">PASS</span></td><td><code>configs/mri_biomechanics_params.yaml</code> validated across {len(cfg['priority_tissues_v15'])} priority v15 tissues and 11 SOTA baselines (Physics, Kinematics, Learning) with explicit citations and SFU REB rules.</td></tr>
@@ -217,8 +228,9 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
     </figure>
     <figure>
       <img src="assets/phase1/t4_sub001_resolution_audit.png" alt="SUB-001 Voxel Spacing and Anisotropy Audit" />
-      <figcaption><strong>Figure 2 (T4):</strong> In-plane vs. through-plane voxel spacing and anisotropy ratios across all 12 Head MRI series (<code>SDY00004</code>).</figcaption>
+      <figcaption><strong>Figure 2 (T4):</strong> In-plane vs. through-plane voxel spacing and anisotropy ratios across all 12 Head MRI series (<code>SDY4</code>).</figcaption>
     </figure>
+    <p style="font-size:12.5px;color:var(--muted);margin:6px 0 4px;">Alias legend: <code>SDY#</code> = <code>SDY0000#</code>, <code>SRS#</code> = <code>SRS0000#</code> (hover any ID for the full folder name).</p>
     <table>
       <thead><tr><th>Study / Series</th><th>Sequence Description</th><th>Shape (Z×Y×X)</th><th>Spacing (X×Y×Z mm)</th><th>Anisotropy</th><th>FOV (mm)</th><th>Field</th></tr></thead>
       <tbody>{''.join(mri_rows)}</tbody>

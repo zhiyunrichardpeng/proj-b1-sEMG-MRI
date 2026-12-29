@@ -74,6 +74,7 @@ def test_exported_sub001_nifti_headers_have_zero_phi() -> None:
     # Spot-check real exported NIfTI header tags
     first = inv["series"][0]
     nii = nib.load(str(inv_path.parent / first["nifti_file"]))
+    assert isinstance(nii, nib.Nifti1Image)
     descrip = bytes(nii.header["descrip"]).decode("ascii", errors="ignore").strip("\x00 ")
     assert descrip == "SFU_REB_ANONYMIZED:SUB-001"
 

@@ -887,7 +887,19 @@ const DEFAULT_TASK_STATE = {
   T3: { status: "done", owner: "Richard", note: "Exported 16 SFU REB anonymized SUB-001 NIfTIs; excluded SDY00000-00002 Documents; 0 PHI verified" },
   T4: { status: "done", owner: "Richard", note: "Audited 16 MRI series (found 3D T1 + SAG FLAIR 3D complementary FOV), Maya v15 (190 meshes, 41 zTissues, cm) & C7 Tier-A/B" },
   T5: { status: "done", owner: "Richard", note: "Cataloged 3 open dynamic/structural MRI cohorts (USC 75-Speaker rtMRI 83.28 fps) & verified sEMG placeholder contract" },
-  T6: { status: "done", owner: "Richard", note: "Locked cited craniofacial biomechanics YAML (13 v15 tissues, 11 SOTA baselines) & built self-contained phase1_report.html" }
+  T6: { status: "done", owner: "Richard", note: "Locked cited craniofacial biomechanics YAML (13 v15 tissues, 11 SOTA baselines) & built self-contained phase1_report.html" },
+  T7: { status: "done", owner: "Richard", note: "Refactored Jackie MedSAM/MedSAM2 notebooks to affine-preserving CLI modules (src/medsam_segment.py, src/medsam2_segment.py)" },
+  T8: { status: "done", owner: "Richard", note: "Reproduced Jackie 1-box (12.90 cm3, 1840px slice-12 leak) & 3-box (13.80 cm3, 47 holes) + diagnosed reverse-pass overwrite bug" },
+  T9: { status: "done", owner: "Richard", note: "Upgraded MedSAM2 (boxes+neg-pts+min-fusion+clamping+fill) -> 7.19 cm3 T2W globe (0 leak, 0 holes, 0.45s, in [5.5,7.8] cm3)" },
+  T10: { status: "done", owner: "Richard", note: "3D AX MPRAGE T1 (1.0 mm) globe: 6.71 cm3, 22 slices, sphericity 0.813, Dice 0.887 vs reg-T2 (0.95s RTX 5080)" },
+  T11: { status: "done", owner: "Richard", note: "Rigid NMI co-registration (T2->T1 +0.0027, FLAIR->T1 +0.0061) & unified full-head grid (246x320x320, 0.75x0.75x1.00 mm) + phase2_report.html" },
+  T12: { status: "done", owner: "Richard", note: "Bilateral 3D T1 eyeballs: L=7.42 cm3, R=7.71 cm3 (3.90% asymmetry, IPD=64.5 mm, both inside [5.5,7.8] cm3)" },
+  T13: { status: "done", owner: "Richard", note: "Watertight fused T1+FLAIR skin/subcutis envelope (4125.8 cm3, 0 holes); soft-tissue depths glabella 7.98 / malar 9.03 / chin 9.96 mm" },
+  T14: { status: "done", owner: "Richard", note: "Rigid skull (443.2 cm3) + U-shaped mandible (80.9 cm3) extracted with 0 bone-outside-skin voxels" },
+  T15: { status: "done", owner: "Richard", note: "14 non-overlapping Maya v15 tissues: OOR (17.7), OOC L/R (8.9/8.1, 9.4%), Frontalis (15.9), Tongue (69.2), Masseter (12.7%), Temporalis (13.2%)" },
+  T16: { status: "done", owner: "Richard", note: "5-organ SOTA benchmark: Upgraded MedSAM2 (Dice 0.900, HD95 2.60 mm, 6.8s) vs 2D MedSAM (0.826, 17.2s), Raw MedSAM2 (0.660), Otsu (0.379)" },
+  T17: { status: "done", owner: "Richard", note: "14/14 watertight physical-mm STL meshes (0 degenerate faces) + 763,995-tet conformal multi-material VTU (100% det(J)>0, 0.0% vol err)" },
+  T18: { status: "done", owner: "Richard", note: "Automated QA gate PASSED (5/5 gates green) + visual audit of orthogonal overlays, 3D cutaways & phase3_report.html" }
 };
 let userState = JSON.parse(JSON.stringify(DEFAULT_TASK_STATE));
 let selectedTaskId = null;

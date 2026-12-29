@@ -7,7 +7,7 @@
 > - **Engineering Governance:** [`AGENTS.md`](AGENTS.md) · [`CODING_STANDARDS.md`](CODING_STANDARDS.md) · [`docs/INDEX.md`](docs/INDEX.md)
 > - **Domain Glossary (EN ↔ 中文):** [`docs/glossary.md`](docs/glossary.md)
 > - **Architecture & Ethics Decisions:** [`docs/adr/`](docs/adr/) (`ADR-0001` Units/Coords · `ADR-0002` Workflow Gates · `ADR-0003` SFU REB Privacy · `ADR-0004` sEMG Placeholder · `ADR-0005` SOTA & Maya v15 Tissues)
-> - **Phase Reports (generated across Phases 1–7):** [`phase_report/phase1_report.html`](phase_report/phase1_report.html) (`T1`–`T6`) · [`phase_report/README.md`](phase_report/README.md)
+> - **Phase Reports (generated across Phases 1–7):** [`phase_report/phase1_report.html`](phase_report/phase1_report.html) (`T1`–`T6`) · [`phase_report/phase2_report.html`](phase_report/phase2_report.html) (`T7`–`T11`) · [`phase_report/phase3_report.html`](phase_report/phase3_report.html) (`T12`–`T18`) · [`phase_report/README.md`](phase_report/README.md)
 
 ---
 
@@ -72,6 +72,17 @@ pip install -r requirements.txt -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m src.inspect_mri_and_c7
 .\.venv\Scripts\python.exe -m src.dynamic_mri_scout
 .\.venv\Scripts\python.exe -m src.build_phase1_report
+
+# Reproduce Phase 2 (T7–T11): Multi-contrast co-registration, Jackie baseline audit & MedSAM2 optimization
+.\.venv\Scripts\python.exe -m src.multicontrast_register
+.\.venv\Scripts\python.exe -m src.phase2_eyeball_and_contrast
+.\.venv\Scripts\python.exe -m src.build_phase2_report
+
+# Reproduce Phase 3 (T12–T18): 14-tissue Maya v15 atlas, SOTA seg benchmark, conformal meshes & QA report
+.\.venv\Scripts\python.exe -m src.phase3_multitissue_segment
+.\.venv\Scripts\python.exe -m src.phase3_sota_seg_benchmark
+.\.venv\Scripts\python.exe -m src.phase3_mesh_and_qa
+.\.venv\Scripts\python.exe -m src.build_phase3_report
 ```
 
 ### 2. Antigravity ↔ Autodesk Maya 2023 MCP Connection

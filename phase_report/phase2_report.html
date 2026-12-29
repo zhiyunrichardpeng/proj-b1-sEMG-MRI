@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Phase 2 Visual &amp; Anti-Hallucination Report (T7–T11) — Project B1</title>
+<style>
+  :root { --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#475569; --accent:#2563eb; --green:#0f9d58; --green-soft:#e6f6ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  .wrap { max-width:1260px; margin:0 auto; padding:28px 22px 64px; }
+  header { background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 60%,#0284c7 100%); color:#fff; border-radius:16px; padding:28px 32px; margin-bottom:22px; }
+  header h1 { margin:6px 0 8px; font-size:27px; }
+  header p { margin:0; color:#dbeafe; max-width:940px; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .pill { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); border-radius:999px; padding:4px 12px; font-size:12.5px; color:#fff; text-decoration:none; }
+  .ethics { background:#fff7ed; border:1px solid #fdba74; border-left:5px solid #c2410c; border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13.5px; color:#7c2d12; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:22px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+  .card .k { font-size:11.5px; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .card .v { font-size:21px; font-weight:800; margin:4px 0; }
+  .card .s { font-size:12.5px; color:var(--muted); }
+  section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin-bottom:22px; }
+  h2 { margin:0 0 12px; font-size:19px; border-bottom:2px solid var(--border); padding-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:700; }
+  figure { margin:16px 0; text-align:center; background:#fafcff; border:1px solid var(--border); border-radius:10px; padding:12px; }
+  figure img { max-width:100%; border-radius:8px; border:1px solid var(--border); }
+  figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+  .pass { background:var(--green-soft); color:#065f46; }
+  .warn { background:#fee2e2; color:#991b1b; }
+  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;opacity:0.85;">Project B1 · Phase 2 Completion &amp; Anti-Hallucination Audit (T7–T11)</div>
+    <h1>Jackie Baseline Audit, MedSAM2 Prompt Engineering &amp; Multi-Contrast Co-Registration</h1>
+    <p>Refactored MedSAM/MedSAM2 notebooks into RTX 5080 CLI modules, diagnosed and fixed the eyeball volume overshoot and slice-12 propagation bleed, benchmarked 3.0 mm T2W vs. 1.0 mm 3D T1 MPRAGE, and co-registered T1 + T2W + SAG FLAIR 3D into one unified millimeter craniofacial frame.</p>
+    <div class="pills">
+      <a class="pill" href="phase1_report.html">← Phase 1 Report</a>
+      <a class="pill" href="phase3_report.html">Phase 3 Report →</a>
+      <a class="pill" href="../project_plan.html">Master Plan (T1–T40)</a>
+      <span class="pill">Phase 2 Status: 5 / 5 Tasks Verified</span>
+    </div>
+  </header>
+
+  <div class="ethics">
+    <strong>SFU REB / TCPS 2 Ethics &amp; Non-Re-Identification Notice (ADR-0003):</strong> SFU REB Ethics &amp; Privacy Notice: All human participant imaging data in this project is strictly private, de-identified, and referenced solely by anonymized participant numbers (e.g., SUB-001). Raw DICOM/NIfTI volumes are not distributed in this repository. Users of any open-source code, derived metrics, anonymized masks, or visualizations MUST NOT attempt to reconstruct, match, or recover the identity of any research participant.
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Jackie 3-Box Baseline (T8)</div><div class="v">13.80 cm³</div><div class="s">39,272 voxels · Overshoots 5.5–7.8 cm³ physiological range</div></div>
+    <div class="card"><div class="k">Upgraded MedSAM2 T2W (T9)</div><div class="v">7.19 cm³</div><div class="s">0 slice-12 bleed · 0 interior holes · 0.45s on RTX 5080</div></div>
+    <div class="card"><div class="k">3D T1 MPRAGE Eyeball (T10)</div><div class="v">6.71 cm³ (22 slices)</div><div class="s">Sphericity 0.812 · Dice vs. reg-T2 = 0.887</div></div>
+    <div class="card"><div class="k">Unified Full-Head Grid (T11)</div><div class="v">(246, 320, 320)</div><div class="s">0.75×0.75×1.00 mm covering skull → frontalis → OOR → mandible</div></div>
+  </div>
+
+  <section>
+    <h2>1. Jackie Baseline Audit &amp; MedSAM2 Prompting Ablation (T7–T10)</h2>
+    <p>Reproducing Jackie's 2D MedSAM (slice 15) yielded <strong>3,746 px</strong> (438.8 mm², Dice <code>0.911</code> vs. refined slice 15, showing the anterior dark-lens contrast indentation). Reproducing her 3D MedSAM2 3-box propagation without slice bounds or bidirectional logit fusion yielded <strong>13.80 cm³</strong> with <strong>47 topological hole voxels</strong> on slice 13 and <strong>2,386 px</strong> of slice-12 bleed (vs. cited adult human globe volume <strong>5.5–7.8 cm³</strong>, Bekerman et al. 2014). Adding slice clamping, 4-quadrant negative orbital-fat points, bidirectional <code>min</code> logit fusion, and 3D hole filling eliminates slice-12 bleed and holes, bringing both T2W (<strong>7.19 cm³</strong>) and 3D T1 MPRAGE (<strong>6.71 cm³</strong>) cleanly into physiological bounds.</p>
+    <table>
+      <thead><tr><th>Configuration</th><th>Voxels</th><th>3D Volume</th><th>Active Slices</th><th>Slice-12 Leak</th><th>Holes</th><th>Sphericity</th><th>RTX 5080 Time</th></tr></thead>
+      <tbody><tr><td><strong>A. Jackie 1-Box Raw (Slice 15)</strong></td><td><code>36,696</code></td><td><strong>12.90 cm³</strong> <span class='badge warn'>OVERSHOOT</span></td><td>11 ([12, 22])</td><td>1840 px</td><td>0 px</td><td>0.781</td><td>1.24 s</td></tr><tr><td><strong>B. Jackie 3-Box Raw (Slices 13/15/20)</strong></td><td><code>39,272</code></td><td><strong>13.80 cm³</strong> <span class='badge warn'>OVERSHOOT</span></td><td>11 ([12, 22])</td><td>2386 px</td><td>47 px</td><td>0.769</td><td>1.18 s</td></tr><tr><td><strong>C. 3-Box + Slice Clamping + Min Fusion + Fill</strong></td><td><code>32,766</code></td><td><strong>11.52 cm³</strong> <span class='badge warn'>OVERSHOOT</span></td><td>8 ([13, 20])</td><td>0 px</td><td>0 px</td><td>0.812</td><td>0.39 s</td></tr><tr><td><strong>D. Multi-Box + Neg Points + Mean Fusion + Fill (T2W Best)</strong></td><td><code>20,447</code></td><td><strong>7.19 cm³</strong> <span class='badge pass'>IN BOUNDS</span></td><td>8 ([13, 20])</td><td>0 px</td><td>0 px</td><td>0.774</td><td>0.45 s</td></tr><tr style='background:#eff6ff'><td><strong>T10. 3D AX MPRAGE T1 (1.0 mm Slice, Refined)</strong></td><td><code>11,936</code></td><td><strong>6.71 cm³</strong> <span class='badge pass'>IN BOUNDS</span></td><td>22 ([41, 62])</td><td>0 px</td><td>0 px</td><td><strong>0.812</strong></td><td>0.95 s</td></tr></tbody>
+    </table>
+    <figure>
+      <img src="assets/phase2/t8_t9_eyeball_ablation_grid.png" alt="Eyeball Ablation Grid" />
+      <figcaption><strong>Figure 1 (T8–T9):</strong> Zoomed left-orbit slices (12, 13, 15, 20) comparing Jackie's 1-box raw, 3-box raw, and our upgraded clamped + negative-point MedSAM2 workflow.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/phase2/t8_t9_volume_and_profile.png" alt="Volume Overshoot and Through-Plane Profile" />
+      <figcaption><strong>Figure 2 (T8–T9):</strong> Left: 2D MedSAM slice 15 lens artifact. Center: 3D volume convergence into physiological adult range (5.5–7.8 cm³). Right: Through-plane area profile showing elimination of anterior/posterior bleed.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/phase2/t10_t2_vs_t1_3d_resolution.png" alt="T2W vs 3D T1 MPRAGE Staircase Comparison" />
+      <figcaption><strong>Figure 3 (T10):</strong> Sagittal and coronal cross-sections contrasting anisotropic <code>eAX T2W</code> (3.0 mm slice staircase) against near-isotropic <code>3D AX MPRAGE T1</code> (1.0 mm, 22 smooth slices across globe).</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>2. Multi-Contrast Rigid Co-Registration &amp; Unified Full-Head Millimeter Frame (T11)</h2>
+    <table>
+      <thead><tr><th>Moving Sequence → Target</th><th>NMI Before</th><th>NMI After</th><th>NMI Gain</th><th>Rotation (deg)</th><th>Translation (mm)</th></tr></thead>
+      <tbody>
+        <tr><td><code>eAX T2W</code> → <code>3D AX MPRAGE T1</code></td><td>1.11113</td><td><strong>1.11381</strong></td><td>+0.00268</td><td><code>[0.093, -0.02, 0.045]</code></td><td><code>[-0.101, 0.331, 0.808]</code></td></tr>
+        <tr><td><code>SAG FLAIR 3D sFOV</code> → <code>3D AX MPRAGE T1</code></td><td>1.11629</td><td><strong>1.12243</strong></td><td>+0.00614</td><td><code>[-0.112, 0.181, 0.203]</code></td><td><code>[-0.034, -0.143, -0.543]</code></td></tr>
+      </tbody>
+    </table>
+    <figure>
+      <img src="assets/phase2/t11_multicontrast_registration_qc.png" alt="Multi-Contrast Registration Checkerboards and Unified Grid" />
+      <figcaption><strong>Figure 4 (T11):</strong> Left/Center: Axial orbital checkerboards verifying sub-voxel alignment of T2W and FLAIR 3D to 3D T1. Right: Unified full-head millimeter frame (<code>(246, 320, 320)</code>) fusing 3D T1 upper/mid-face (red) with SAG FLAIR 3D lower-face OOR/tongue/mandible coverage (blue).</figcaption>
+    </figure>
+  </section>
+</div>
+</body>
+</html>
