@@ -24,7 +24,16 @@ Project B1 requires head-to-head SOTA comparisons across physics-based, kinemati
 - **3D Video/Volume Promptable Foundation:** **MedSAM2** (Ma / Wang Lab, 2024–2025) — primary multi-slice 3D workflow.
 - **Automated 3D Medical Baseline:** **TotalSegmentator MR / nnU-Net** (Wasserthal et al. / Isensee et al.) or classical multi-contrast intensity/atlas baseline for prompt-free comparison.
 
-### 3. Priority Tissue Hierarchy (Mapped Directly to Maya v15 Asset)
+### 3. Independent GRACE + MedSAM2 MRI segmentation (zero Maya v15 circularity)
+
+- Phase 3 derives 11 labels from SUB-001 3T T1 and FLAIR using GRACE (`lab-smile/GRACE`, UNETR) and MedSAM2. These cover skin and subcutis, skull, mandible, both eyes, tongue, bilateral temporalis and masseter, and OOR.
+- Partial-volume effects at 0.75 × 0.75 × 1.00 mm limit visibility of three thin sheets. Only SUB-001 MRI bone and globe landmarks guide frontalis and bilateral OOC.
+- Reconstruct all 14 surfaces from their participant masks in LPS mm. Preserve the acquired jaw extent. Never fill gaps with artist geometry.
+- In Phase 3, only the optional right-hand QA panel reads Maya v15. A display-only Umeyama fit uses eye centers and the superior skin bound. Phase 4 independently fits the held-out model to the skull. Phase 5 AU12 and AU25 DIR targets are synthetic warps of neutral MRI.
+
+### 4. Maya v15 comparison inventory
+
+The asset determines which tissue names can be compared. Some entries, including teeth, have no separate Phase 3 label.
 - **Tier 1 (Must-Have Core — v15 Landmarks + Dynamic C7 Meshes):**
   1. `orbicularis_oris` (**OOR** — `oor_verts` / `oor_tris`, 10,240 verts)
   2. `orbicularis_oculi_l` / `orbicularis_oculi_r` (**OOC** — `middleres_OrbicularisOculi_l/r_RENDERShape`)
@@ -38,5 +47,6 @@ Project B1 requires head-to-head SOTA comparisons across physics-based, kinemati
   - `masseter_deep`, `temporalis_l/r`, `zygomaticus_major_l/r`, `zygomaticus_minor_l/r`, `levator_labii_superioris_l/r`, `depressor_labii_inferioris_l/r`, `mentalis`, `procerus`, `depressor_supercilii_l/r`, `nasalis_transverse`, nasal cartilages (`alar`, `lateral`, `nostril_wing`).
 
 ## Consequences
-- **Benefits:** Direct 1-to-1 anatomical correspondence between Phase 3 MRI masks, Maya v15 / C7 Ziva FEM outputs, and Phase 6 SOTA benchmarks.
+- **Why hold out v15?** Copying artist stencils into the participant masks created an inverse crime. Scoring those masks against their source concealed genuine cross-subject differences. Phase 4 Panel C and Figure 2 now quantify residual differences without reusing the model in segmentation. Biological variation, segmentation uncertainty and registration error all contribute. Bone and air can both appear dark on T1 and FLAIR.
+- **Privacy.** Keep participant-bearing visual HTML artifacts (`phase_report/dynamic_mri_viewer.html`) strictly access-controlled and excluded from public releases per TCPS 2 Chapter 5 (`ADR-0003`).
 - **Verification / Enforcement:** Encoded in `configs/mri_biomechanics_params.yaml` and checked by `tests/test_config_and_ethics.py`.

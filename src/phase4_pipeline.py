@@ -1,7 +1,7 @@
 """Phase 4 (`T19`–`T24`, MVP v0.1): End-to-End Dual-Modality MRI + sEMG Automated Validation Pipeline.
 
 Single-command CLI integrating:
-  1. Anonymized `SUB-001` 14-tissue MRI ground-truth meshes (`outputs/phase3/meshes/`, LPS `mm`)
+  1. Anonymized `SUB-001` 14-tissue MRI-derived meshes (`outputs/phase3/meshes/`, LPS `mm`)
   2. Real lab `C7_RenderBench_v1_Shared` Ziva VFX 2.2 FEM meshes & trajectories (`mm`)
   3. Real 60-subject sEMG audit ground truth (`outputs/phase1/t5_semg_audit_summary.json`)
   4. Skull-anchored Umeyama + trimmed ICP registration (`det(R) == +1`)
@@ -61,6 +61,51 @@ def _crop_c7_to_mri_z_fov(c7_pts: np.ndarray, mri_pts: np.ndarray, pad_mm: float
     z_hi = float(mri_pts[:, 2].max()) + pad_mm
     keep = (c7_pts[:, 2] >= z_lo) & (c7_pts[:, 2] <= z_hi)
     return c7_pts[keep] if int(keep.sum()) >= 50 else c7_pts
+
+
+def _registration_figure(
+    path: Path, participant_id: str, mri: dict[str, trimesh.Trimesh],
+    aligned: dict[str, np.ndarray], triangles: dict[str, np.ndarray],
+) -> None:
+    """Compare registered anatomy at one parallel scale in physical LPS mm."""
+    import matplotlib.pyplot as plt
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.colors import Normalize
+
+    from src.phase3_mesh_and_qa import _BACKGROUND, _render_panel, _tissue_legend
+
+    names = ("skull", "mandible", "eyeball_l", "eyeball_r", "orbicularis_oris")
+    maya = {name: trimesh.Trimesh(aligned[name], triangles[name], process=False) for name in names}
+    surfaces = [group[name] for group in (mri, maya) for name in names]
+    bounds = np.vstack([mesh.bounds for mesh in surfaces])
+    center = (bounds.min(axis=0) + bounds.max(axis=0)) / 2
+    radius = 0.54 * float(np.ptp(bounds[:, [0, 2]], axis=0).max())
+    panels = [
+        (f"A   {participant_id} MRI anatomy", mri, names, None),
+        ("B   Registered Maya v15 anatomy", maya, names, None),
+        ("C   Point-to-surface registration error (mm)", maya, ("skull", "mandible", "orbicularis_oris"), mri),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(18, 8.5), facecolor=_BACKGROUND)
+    try:
+        fig.suptitle("Skull-anchored registration", color="#0f172a", fontsize=20, weight="bold", y=0.97)
+        fig.subplots_adjust(left=0.015, right=0.985, top=0.85, bottom=0.18, wspace=0.025)
+        for ax, (label, meshes, tissues, targets) in zip(axes, panels, strict=True):
+            ax.imshow(_render_panel(meshes, tissues, center, radius, targets=targets))
+            ax.set_title(label, color="#334155", fontsize=13, weight="bold", pad=12)
+            ax.axis("off")
+        _tissue_legend(fig, set(names), len(names))
+        bar = fig.colorbar(
+            ScalarMappable(norm=Normalize(0, 10), cmap="viridis"),
+            cax=fig.add_axes((0.705, 0.148, 0.235, 0.018)), orientation="horizontal",
+            ticks=range(0, 11, 2), extend="max",
+        )
+        bar.set_label("Surface Distance (mm)", color="#0f172a")
+        bar.ax.tick_params(colors="#334155")
+        fig.text(0.34, 0.125, "MRI and registered Maya v15 share the same anterior view and scale in LPS mm.",
+                 ha="center", color="#334155", fontsize=11)
+        fig.savefig(path, dpi=200)
+    finally:
+        plt.close(fig)
 
 
 def run_phase4_mvp_pipeline(participant_id: str = "SUB-001") -> dict[str, Any]:
@@ -217,51 +262,28 @@ def run_phase4_mvp_pipeline(participant_id: str = "SUB-001") -> dict[str, Any]:
     # ------------------------------------------------------------------
     pv.OFF_SCREEN = True
 
-    # Fig 1 (T20): 3D PyVista Skull-Anchored Registration QC (MRI vs Aligned v15 Ziva Bones/Eyeballs/OOR)
-    pl = pv.Plotter(shape=(1, 2), window_size=[1500, 720], off_screen=True)
-    pl.set_background("#0f172a")  # type: ignore[call-arg]
-    bnds = mri_meshes["skin_and_subcutis"].bounds
-    focal = tuple(float(x) for x in (0.5 * (bnds[0] + bnds[1])))
-
-    def _c7_pv(name: str) -> pv.PolyData:
-        v = c7_aligned[name]
-        f = c7_tris[name]
-        faces_pv = np.hstack([np.full((len(f), 1), 3, dtype=np.int32), f]).ravel()
-        return pv.PolyData(v, faces_pv)
-
-    for col, cam_off, lbl in [
-        (0, (220.0, -400.0, 50.0), "3/4 Anterior: SUB-001 MRI (Cyan/Blue) vs. Registered v15 Ziva (Amber/Red)"),
-        (1, (430.0, -110.0, 35.0), "Lateral Skull/Mandible/OOR Alignment Verification (mm)"),
-    ]:
-        pl.subplot(0, col)
-        for m_name, col_hex, op in [("skull", "#38bdf8", 0.35), ("mandible", "#0ea5e9", 0.55), ("eyeball_l", "#0284c7", 0.9), ("eyeball_r", "#0284c7", 0.9), ("orbicularis_oris", "#22d3ee", 0.7)]:
-            pl.add_mesh(pv.wrap(mri_meshes[m_name]), color=col_hex, opacity=op, smooth_shading=True)
-        for c_name, col_hex, op in [("skull", "#f59e0b", 0.28), ("mandible", "#fb923c", 0.55), ("orbicularis_oris", "#ef4444", 0.75)]:
-            pl.add_mesh(_c7_pv(c_name), color=col_hex, opacity=op, smooth_shading=True)
-        pl.camera.focal_point = focal
-        pl.camera.position = (focal[0] + cam_off[0], focal[1] + cam_off[1], focal[2] + cam_off[2])
-        pl.camera.up = (0.0, 0.0, 1.0)
-        pl.add_text(lbl, font_size=10, color="white")
     fig_reg = assets_dir / "t20_skull_anchored_registration_qc.png"
-    pl.screenshot(str(fig_reg))
-    pl.close()
+    _registration_figure(fig_reg, participant_id, mri_meshes, c7_aligned, c7_tris)
 
     # Fig 2 (T21): Signed Surface Error Heatmap (3D PyVista Skin Error + Per-Tissue HD95/ASSD Bar Chart)
+    bnds = mri_meshes["skin_and_subcutis"].bounds
+    focal = tuple(float(x) for x in (0.5 * (bnds[0] + bnds[1])))
     pl2 = pv.Plotter(window_size=[760, 700], off_screen=True)
-    pl2.set_background("#0f172a")  # type: ignore[call-arg]
-    skin_pv = _c7_pv("skin_and_subcutis")
+    pl2.set_background("#f4f6f9")  # type: ignore[call-arg]
+    skin_pv = pv.wrap(trimesh.Trimesh(
+        c7_aligned["skin_and_subcutis"], c7_tris["skin_and_subcutis"], process=False,
+    ))
     assert signed_error_skin_mm is not None
     skin_pv["signed_err_mm"] = np.clip(signed_error_skin_mm, -15.0, 15.0)
-    pl2.add_mesh(skin_pv, scalars="signed_err_mm", cmap="coolwarm", clim=[-15.0, 15.0], smooth_shading=True, scalar_bar_args={"title": "Signed Error (mm)", "color": "white"})
+    pl2.add_mesh(skin_pv, scalars="signed_err_mm", cmap="coolwarm", clim=[-15.0, 15.0], smooth_shading=True, scalar_bar_args={"title": "Signed Error (mm)", "color": "#0f172a"})
     pl2.camera.focal_point = focal
     pl2.camera.position = (focal[0] + 160.0, focal[1] - 420.0, focal[2] + 40.0)
     pl2.camera.up = (0.0, 0.0, 1.0)
-    pl2.add_text("Signed Surface Error: Registered v15 Skin vs. SUB-001 MRI (mm)", font_size=10, color="white")
     tmp_skin_png = out_dir / "_tmp_skin_heatmap.png"
     pl2.screenshot(str(tmp_skin_png))
     pl2.close()
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.0, 6.2), facecolor="#ffffff", gridspec_kw={"width_ratios": [1.0, 1.25]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.0, 6.2), facecolor="#f4f6f9", gridspec_kw={"width_ratios": [1.0, 1.25]})
     ax1.imshow(plt.imread(str(tmp_skin_png)))
     ax1.axis("off")
     ax1.set_title("3D Signed Surface Error Map (v15 Skin vs. SUB-001 MRI)", fontsize=10.5, fontweight="bold")

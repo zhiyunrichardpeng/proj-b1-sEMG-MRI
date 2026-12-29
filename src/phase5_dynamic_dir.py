@@ -118,6 +118,23 @@ def run_diffeomorphic_dir_pair(
     return disp_fwd, u_fwd, ice_mm
 
 
+def _native_slice(
+    roi_fl: sitk.Image, roi_skin: sitk.Image, disp_est: sitk.Image, gt_disp_img: sitk.Image,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Sample physical fields on the original MRI affine for display only."""
+    z = roi_fl.GetSize()[2] // 2
+    target = sitk.Resample(gt_disp_img, roi_fl, sitk.Transform(), sitk.sitkLinear)
+    tx = sitk.DisplacementFieldTransform(sitk.Cast(target, sitk.sitkVectorFloat64))
+    warped = sitk.Resample(roi_fl, roi_fl, tx, sitk.sitkLinear, 0.0, sitk.sitkFloat32)
+    field = sitk.Resample(disp_est, roi_fl, sitk.Transform(), sitk.sitkLinear)
+    u = sitk.GetArrayViewFromImage(field)[z]
+    # LPS row vectors -> local image axes -> pixel offsets for quiver.
+    direction = np.asarray(roi_fl.GetDirection()).reshape(3, 3)
+    xy = (u @ direction[:, :2]) / np.asarray(roi_fl.GetSpacing()[:2])
+    skin = sitk.GetArrayViewFromImage(roi_skin)[z] > 0
+    return sitk.GetArrayViewFromImage(warped)[z].copy(), skin, xy, np.linalg.norm(u, axis=-1)
+
+
 def run_phase5_dir_study(participant_id: str = "SUB-001") -> dict[str, Any]:
     """Execute T25–T26 dynamic MRI preprocessing + SimpleITK Diffeomorphic DIR study on SUB-001."""
     import matplotlib
@@ -209,36 +226,44 @@ def run_phase5_dir_study(participant_id: str = "SUB-001") -> dict[str, Any]:
             "oor_epe_mm": round(float(epe_in.mean()), 3),
             "peak_recovered_disp_mm": round(float(np.linalg.norm(u_est[skin_iso_arr], axis=-1).max()), 2),
         }
-        vis_cache[mode] = (sitk.GetArrayFromImage(warped_img), u_est, jac, oor_tgt_arr)
+        vis_cache[mode] = (*_native_slice(roi_fl, roi_skin, disp_est, gt_disp_img), jac[jac.shape[0] // 2])
 
     # Render T26 DIR motion field & Jacobian QC figure
-    fig, axes = plt.subplots(2, 3, figsize=(15.5, 9.2), facecolor="#0f172a")
-    z_mid = oor_iso_arr.shape[0] // 2
+    slate = "#0f172a"
+    fig, axes = plt.subplots(2, 3, figsize=(15.5, 9.2), facecolor="#ffffff", layout="constrained")
     for r_i, mode in enumerate(("AU12_smile", "AU25_jaw_open")):
-        w_arr, u_est, jac, _ = vis_cache[mode]
-        mag = np.linalg.norm(u_est[z_mid], axis=-1)
+        background, skin, xy, mag, jac_slice = vis_cache[mode]
         ax0, ax1, ax2 = axes[r_i]
-        ax0.imshow(w_arr[z_mid], cmap="gray")
-        step = 4
-        yy_g, xx_g = np.mgrid[0 : mag.shape[0] : step, 0 : mag.shape[1] : step]
-        ax0.quiver(xx_g, yy_g, u_est[z_mid, ::step, ::step, 0], u_est[z_mid, ::step, ::step, 1], color="#38bdf8", scale=45, width=0.004)
-        ax0.set_title(f"{mode}: Recovered 3D DIR Quiver (mm)", color="white", fontsize=9.5, fontweight="bold")
+        mri = ax0.imshow(background, cmap="gray", interpolation="bicubic")
+        step = max(3, round(4.5 / old_sp[0]))
+        y, x = np.nonzero(skin[::step, ::step])
+        y, x = y * step, x * step
+        vectors = xy[y, x]
+        if len(vectors):
+            scale = max(float(np.percentile(np.linalg.norm(vectors, axis=1), 95)), 0.1) / (0.9 * step)
+            ax0.quiver(x, y, *vectors.T, angles="xy", scale_units="xy", scale=scale,
+                       pivot="mid", color="#22d3ee", width=0.0035, minlength=0)
+            # Occlude even arrowheads crossing the skin boundary.
+            ax0.imshow(background, cmap="gray", norm=mri.norm, interpolation="bicubic",
+                       alpha=(~skin).astype(float), interpolation_stage="data", zorder=2)
+        ax0.set_title(f"{mode.replace('_', ' ')} · In-plane DIR direction (scaled)", color=slate, fontweight="bold")
         ax0.axis("off")
 
         im1 = ax1.imshow(mag, cmap="inferno", vmin=0.0, vmax=5.5)
-        ax1.set_title(f"Displacement Mag |u| (EPE={results[mode]['oor_epe_mm']:.2f} mm)", color="white", fontsize=9.5)
+        ax1.set_title(f"Displacement |u| (mm) · OOR EPE {results[mode]['oor_epe_mm']:.2f} mm", color=slate)
         ax1.axis("off")
-        fig.colorbar(im1, ax=ax1, fraction=0.045)
-
-        im2 = ax2.imshow(jac[z_mid], cmap="RdBu_r", vmin=0.6, vmax=1.4)
-        ax2.set_title(f"Jacobian det(F) ({results[mode]['positive_jacobian_pct']:.2f}% > 0, ICE={results[mode]['ice_mean_mm']:.3f} mm)", color="white", fontsize=9.5)
+        im2 = ax2.imshow(jac_slice, cmap="RdBu_r", vmin=0.6, vmax=1.4)
+        ax2.set_title(f"Jacobian det(F) · {results[mode]['positive_jacobian_pct']:.2f}% positive · ICE {results[mode]['ice_mean_mm']:.3f} mm", color=slate)
         ax2.axis("off")
-        fig.colorbar(im2, ax=ax2, fraction=0.045)
+        for panel, artist in ((ax1, im1), (ax2, im2)):
+            bar = fig.colorbar(artist, ax=panel, fraction=0.045, pad=0.025, shrink=0.78)
+            bar.ax.tick_params(colors=slate, labelsize=9)
+            bar.outline.set_visible(False)
 
-    fig.suptitle("Phase 5 (T25–T26): SimpleITK Diffeomorphic DIR Soft-Tissue Motion & Strain Field Verification (SUB-001 MRI)", color="white", fontsize=12.5, fontweight="bold", y=0.98)
-    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.94))
+    fig.suptitle(f"T25–T26   /   Diffeomorphic registration on synthetically warped MRI · {participant_id}",
+                 color=slate, fontsize=15, fontweight="bold")
     fig_path = assets_dir / "t26_dir_motion_field_qc.png"
-    fig.savefig(fig_path, dpi=150, facecolor=fig.get_facecolor())
+    fig.savefig(fig_path, dpi=180, facecolor=fig.get_facecolor())
     plt.close(fig)
 
     payload = {

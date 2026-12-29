@@ -4,6 +4,7 @@
 
 | Document | Purpose | When to Load |
 | :--- | :--- | :--- |
+| [a3-stochastic-V1 solver jitter](issues/a3-stochastic-v1-solver-jitter.md) | Path-length audit, excitation timing and CI threshold | Debugging solver jitter or reviewing simulation fixes |
 | [README.md](../README.md) | Project overview, SFU REB notice, Maya 2023 MCP & Windows setup, Phase 1–7 commands | Onboarding or running pipelines |
 | [project_plan.html](../project_plan.html) | Interactive 40-task dependency DAG (`T1`–`T40`, Phases 1–7) | Planning, tracking, and stakeholder sync |
 | [docs/glossary.md](glossary.md) | EN ↔ 中文 MRI, craniofacial anatomy & biomechanical validation glossary (`Avoid:` guardrails) | Naming variables, writing specs, or discussing anatomy/MRI |

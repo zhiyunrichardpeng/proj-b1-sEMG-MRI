@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from src.build_semg_audit_report import electrode_placement, teammate_findings
 from src.config_loader import load_mri_biomechanics_params
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,8 +82,11 @@ def build_phase4_html(participant_id: str = "SUB-001") -> Path:
   th {{ background:#f1f5f9; font-weight:700; }}
   figure {{ margin:16px 0; text-align:center; background:#fafcff; border:1px solid var(--border); border-radius:10px; padding:12px; }}
   figure img {{ max-width:100%; border-radius:8px; border:1px solid var(--border); }}
+  .takeaway {{ border-left:3px solid #2563eb; background:#f8fafc; margin:8px auto 0; max-width:1060px;
+    text-align:left; padding:9px 13px; border-radius:6px; font-size:13px; color:#1e293b; }}
   figcaption {{ font-size:12.5px; color:var(--muted); margin-top:8px; }}
-  code {{ background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }}
+  code {{ background:#f1f5f9; color:#0f172a; padding:1px 5px; border-radius:4px; font-size:12px; }}
+  header code {{ background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.24); }}
 </style>
 </head>
 <body>
@@ -113,9 +117,16 @@ def build_phase4_html(participant_id: str = "SUB-001") -> Path:
 
   <section>
     <h2>1. Skull-Anchored Spatial Registration &amp; Landmark Correspondence (T19–T20)</h2>
+    <p><strong>Independent GRACE + MedSAM2 MRI segmentation.</strong> Copying artist stencils onto
+    {_esc(participant_id)} and scoring them against the same Maya v15 head created an “inverse crime”
+    that concealed genuine cross-subject anatomy. Phase 3 now excludes all Maya v15 geometry from masks
+    and meshes. Only MRI bone and globe landmarks guide the thin frontalis and OOC sheets.
+    Phase 4 registers the held-out artist model to this independent anatomy.</p>
     <figure>
       <img src="assets/phase4/t20_skull_anchored_registration_qc.png" alt="Skull-Anchored Registration QC" />
-      <figcaption><strong>Figure 1 (T20):</strong> 3D registration overlay of <code>SUB-001</code> MRI skull, mandible, eyeballs, and OOR (blue/cyan) vs. skull-anchored Maya <code>v15</code> Ziva meshes (amber/red). Landmark RMSE improved from {reg['rigid_landmark_rmse_mm']:.2f} mm (rigid) to {reg['similarity_landmark_rmse_mm']:.2f} mm (similarity) and trimmed bone ICP = {reg['skull_icp_trimmed_rmse_mm']:.2f} mm.</figcaption>
+      <figcaption><strong>Figure 1 (T20):</strong> Three-panel comparison of {_esc(participant_id)} MRI and skull-registered Maya v15 with local error in mm. Landmark RMSE improved from {reg['rigid_landmark_rmse_mm']:.2f} mm (rigid) to {reg['similarity_landmark_rmse_mm']:.2f} mm (similarity) and trimmed bone ICP = {reg['skull_icp_trimmed_rmse_mm']:.2f} mm.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Three side-by-side panels replace overlapping meshes so cross-subject alignment errors can be read in millimeters.
+        <strong>Conclusion:</strong> Panel C shows local residuals after skull fitting. The fit can reduce error on the skull itself.</div>
     </figure>
   </section>
 
@@ -124,6 +135,8 @@ def build_phase4_html(participant_id: str = "SUB-001") -> Path:
     <figure>
       <img src="assets/phase4/t21_structural_signed_error_heatmap.png" alt="Signed Surface Error Heatmap" />
       <figcaption><strong>Figure 2 (T21):</strong> Left: 3D signed surface-to-surface error heatmap (<code>mm</code>) on registered <code>v15</code> skin vs. <code>SUB-001</code> MRI. Right: Per-tissue ASSD and HD95 across all {st['n_shared_tissues']} shared anatomical structures (cross-subject baseline prior to subject-specific warping).</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> The signed error map locates millimeter offsets hidden by overlapping meshes in a cross-subject comparison.
+        <strong>Conclusion:</strong> Panel C and Figure 2 now capture cross-subject anatomical differences without circularity. Segmentation uncertainty and registration error also contribute to the measured distances.</div>
     </figure>
     <table>
       <thead><tr><th>Shared v15 ↔ MRI Tissue</th><th>ASSD (mm)</th><th>HD95 (mm)</th><th>RMSD (mm)</th><th>Mean Signed (mm)</th><th>Centroid Δ (mm)</th></tr></thead>
@@ -132,10 +145,12 @@ def build_phase4_html(participant_id: str = "SUB-001") -> Path:
   </section>
 
   <section>
-    <h2>3. Pillars II &amp; III — Kinematics, Neo-Hookean Strain Energy &amp; Live sEMG Alignment (T22–T24)</h2>
+    <h2>3. Pillars II &amp; III — Kinematics, Neo-Hookean Strain Energy &amp; Cross-cohort sEMG Comparison (T22–T24)</h2>
     <figure>
       <img src="assets/phase4/t22_t24_kinematics_energy_semg_mvp.png" alt="MVP Kinematics Energy and sEMG Dashboard" />
       <figcaption><strong>Figure 3 (T22–T24):</strong> Peak 3D excursions, Neo-Hookean membrane strain energy (<code>mJ</code>) across 5 core Ziva VFX 2.2 sequences, and real 20-subject MaM sEMG recruitment alignment evaluated via geodesic Fridlund sensors.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Comparing excursion, energy and recruitment tests whether the same regions respond across modalities.
+        <strong>Conclusion:</strong> The unpaired MaM and Ziva data support regional comparisons only, without identifying an individual activation response.</div>
     </figure>
     <table>
       <thead><tr><th>Ziva Sequence</th><th>Frames</th><th>OOR Peak</th><th>Skin Peak</th><th>Nonlinear vs. Linear Path</th><th>OOR Energy</th><th>Skin Energy</th></tr></thead>
@@ -145,6 +160,11 @@ def build_phase4_html(participant_id: str = "SUB-001") -> Path:
       <thead><tr><th>Ziva FEM vs. MaM sEMG Pairing</th><th>Shared Muscles</th><th>Spearman ρ (p-value)</th><th>Agonist Recall</th><th>Missing Agonists</th></tr></thead>
       <tbody>{''.join(semg_rows)}</tbody>
     </table>
+  </section>
+  {teammate_findings()}
+  <section>
+    <h2>3D Fridlund Virtual Electrode Placement Map</h2>
+    {electrode_placement()}
   </section>
 </div>
 </body>

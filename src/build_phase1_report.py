@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from src.config_loader import load_mri_biomechanics_params
+from src.dynamic_mri_scout import OPEN_DYNAMIC_MRI_CATALOG
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -118,13 +119,19 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
 
     # Open dynamic MRI rows
     dyn_rows = []
-    for ds in t5_sum["open_dynamic_mri_datasets"]:
+    # Older T5 manifests omit the cohort guidance.
+    catalog = {item["id"]: item for item in OPEN_DYNAMIC_MRI_CATALOG}
+    for entry in t5_sum["open_dynamic_mri_datasets"]:
+        ds = {**catalog.get(entry["id"], {}), **entry}
         dyn_rows.append(
             f"<tr>"
             f"<td><strong>{_esc(ds['name'])}</strong><br><small>{_esc(ds['citation'])}</small></td>"
             f"<td>{_esc(ds['modality'])}</td>"
             f"<td><code>{_esc(', '.join(ds['c7_sequence_overlap']))}</code></td>"
             f"<td>{_esc(ds['license'])}</td>"
+            f"<td>{_esc(ds.get('when_used', '—'))}</td>"
+            f"<td>{_esc(ds.get('how_used', '—'))}</td>"
+            f"<td>{_esc(ds.get('for_what', '—'))}</td>"
             f"</tr>"
         )
 
@@ -164,10 +171,16 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
   section {{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin-bottom:22px; box-shadow:0 2px 10px rgba(15,23,42,.04); }}
   h2 {{ margin:0 0 12px; font-size:19px; border-bottom:2px solid var(--border); padding-bottom:8px; }}
   table {{ width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }}
+  .cohorts {{ overflow-x:auto; }}
+  .cohorts table {{ min-width:1000px; overflow-wrap:anywhere; }}
+  .cohorts td:nth-child(6) {{ width:24%; }}
+  .cohorts td:last-child {{ width:19%; }}
   th, td {{ border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }}
   th {{ background:#f1f5f9; font-weight:700; }}
   figure {{ margin:16px 0; text-align:center; background:#fafcff; border:1px solid var(--border); border-radius:10px; padding:12px; }}
   figure img {{ max-width:100%; border-radius:8px; border:1px solid var(--border); }}
+  .takeaway {{ border-left:3px solid #2563eb; background:#f8fafc; margin:8px auto 0; max-width:1060px;
+    text-align:left; padding:9px 13px; border-radius:6px; font-size:13px; color:#1e293b; }}
   figcaption {{ font-size:12.5px; color:var(--muted); margin-top:8px; }}
   .badge {{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }}
   .pass {{ background:var(--green-soft); color:#065f46; }}
@@ -187,6 +200,7 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
       <a class="pill" href="../project_plan.html">Master Plan (T1–T40)</a>
       <a class="pill" href="phase2_report.html">Phase 2 Report →</a>
       <a class="pill" href="phase3_report.html">Phase 3 Report →</a>
+      <a class="pill" href="dynamic_mri_viewer.html">Dynamic MRI Video Viewer →</a>
       <a class="pill" href="../docs/glossary.md">EN↔中文 Glossary</a>
       <span class="pill">Phase 1 Status: 6 / 6 Tasks Verified</span>
       <span class="pill">GPU: {gpu_label} (PyTorch {torch_ver})</span>
@@ -224,11 +238,15 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
     <h2>2. SFU REB Anonymized Multi-Contrast MRI Audit (<code>{participant_id}</code>, T3–T4)</h2>
     <figure>
       <img src="assets/phase1/t4_sub001_mri_sequences_qc.png" alt="SUB-001 Internal MRI Sequence QC" />
-      <figcaption><strong>Figure 1 (T4):</strong> Anonymized mid-plane internal anatomy slices across key <code>{participant_id}</code> sequences. <strong>Critical FOV Discovery:</strong> <code>3D AX MPRAGE T1</code> (<code>0.75×0.75×1.00 mm</code>, anisotropy <code>1.33×</code>) gives sharp upper/mid-face anatomy (skull, frontalis, OOC, eyeballs, maxilla) while terminating near the upper lip; <code>SAG FLAIR 3D sFOV</code> (<code>0.55×0.55×1.00 mm</code>, anisotropy <code>1.82×</code>) spans the <strong>entire lower face</strong> including <strong>OOR (lips), tongue, and mandible</strong>. Co-registering T1 + FLAIR 3D + T2W in Phase 2 (<code>T11</code>) yields complete v15 craniofacial coverage.</figcaption>
+      <figcaption><strong>Figure 1 (T4):</strong> Anonymized mid-plane internal anatomy slices across key <code>{participant_id}</code> sequences. <strong>Critical FOV Discovery:</strong> <code>3D AX MPRAGE T1</code> (<code>0.75×0.75×1.00 mm</code>, anisotropy <code>1.33×</code>) gives sharp upper/mid-face anatomy (skull, frontalis, OOC, eyeballs, maxilla) while terminating near the upper lip; <code>SAG FLAIR 3D sFOV</code> (<code>0.55×0.55×1.00 mm</code>, anisotropy <code>1.82×</code>) covers the lips, tongue and much of the mandible. Registration combines available coverage but cannot recover the unseen chin border.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Which sequences cover the face?
+        <strong>Conclusion:</strong> T1 resolves the upper face and FLAIR extends coverage to the lips and jaw, but the inferior chin remains outside the scan.</div>
     </figure>
     <figure>
       <img src="assets/phase1/t4_sub001_resolution_audit.png" alt="SUB-001 Voxel Spacing and Anisotropy Audit" />
       <figcaption><strong>Figure 2 (T4):</strong> In-plane vs. through-plane voxel spacing and anisotropy ratios across all 12 Head MRI series (<code>SDY4</code>).</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Slice spacing limits the detail visible across planes.
+        <strong>Conclusion:</strong> The 1 mm T1 slices support finer through-plane sampling than the 3 mm T2 slices.</div>
     </figure>
     <p style="font-size:12.5px;color:var(--muted);margin:6px 0 4px;">Alias legend: <code>SDY#</code> = <code>SDY0000#</code>, <code>SRS#</code> = <code>SRS0000#</code> (hover any ID for the full folder name).</p>
     <table>
@@ -243,6 +261,8 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
     <figure>
       <img src="assets/phase1/t4_c7_v15_summary.png" alt="C7 Ziva VFX 2.2 Displacements and Solve Times" />
       <figcaption><strong>Figure 3 (T4):</strong> Peak 3D displacements (OOR muscle, skin, 300 landmarks) and Ziva VFX 2.2 FEM solve times across all 9 Tier-A sequences.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Excursion and solve time describe the motion range and cost of each sequence.
+        <strong>Conclusion:</strong> These peaks provide simulation baselines without establishing human motion accuracy.</div>
     </figure>
     <table>
       <thead><tr><th>Sequence</th><th>Provenance</th><th>Frames</th><th>OOR Max</th><th>Skin Max</th><th>Landmark Max</th><th>Jaw Rot</th><th>Ziva Solve</th></tr></thead>
@@ -260,10 +280,19 @@ def build_phase1_html(participant_id: str = "SUB-001") -> Path:
 
   <section>
     <h2>5. Open-Access Dynamic Facial MRI Cohorts &amp; sEMG Placeholder Readiness (T5)</h2>
-    <table>
-      <thead><tr><th>Dataset &amp; Citation</th><th>Modality</th><th>C7 Expression / Phoneme Overlap</th><th>License</th></tr></thead>
-      <tbody>{''.join(dyn_rows)}</tbody>
-    </table>
+    <p><strong>Before T36</strong>, open cohorts add speech motion and multiple subjects to the static,
+      neutral structural MRI of SUB-001 while we prepare the SFU SCAI dynamic MRI protocol for Kuali REB review.
+      <strong>After T36</strong>, these cohorts serve as external controls to test whether findings from
+      the planned SFU scans generalize to other subjects.</p>
+    <div class="cohorts">
+      <table>
+        <thead><tr>
+          <th>Dataset &amp; Citation</th><th>Modality</th><th>C7 Overlap</th><th>License</th>
+          <th>When Used (Phase / Task)</th><th>How We Use It</th><th>For What (Validation Purpose)</th>
+        </tr></thead>
+        <tbody>{''.join(dyn_rows)}</tbody>
+      </table>
+    </div>
   </section>
 </div>
 </body>

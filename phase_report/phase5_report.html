@@ -12,6 +12,8 @@
   header { background:linear-gradient(135deg,#0f172a 0%,#6d28d9 58%,#2563eb 100%); color:#fff; border-radius:16px; padding:28px 32px; margin-bottom:22px; }
   header h1 { margin:6px 0 8px; font-size:26px; }
   header p { margin:0; color:#ede9fe; max-width:940px; }
+  .launch { display:inline-block; background:#1d4ed8; color:white; padding:12px 18px; border-radius:8px; font-weight:600; }
+  .question { background:#eff6ff; padding:12px 16px; border-radius:8px; }
   .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
   .pill { background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); border-radius:999px; padding:4px 12px; font-size:12.5px; color:#fff; text-decoration:none; }
   .ethics { background:#fff7ed; border:1px solid #fdba74; border-left:5px solid #c2410c; border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13.5px; color:#7c2d12; }
@@ -27,17 +29,22 @@
   th { background:#f1f5f9; font-weight:700; }
   figure { margin:16px 0; text-align:center; background:#fafcff; border:1px solid var(--border); border-radius:10px; padding:12px; }
   figure img { max-width:100%; border-radius:8px; border:1px solid var(--border); }
+  .takeaway { border-left:3px solid #2563eb; background:#f8fafc; margin:8px auto 0; max-width:1060px;
+    text-align:left; padding:9px 13px; border-radius:6px; font-size:13px; color:#1e293b; }
   figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; }
-  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+  code { background:#f1f5f9; color:#0f172a; padding:1px 5px; border-radius:4px; font-size:12px; }
+  header code { background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.24); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;opacity:0.85;">Project B1 · Phase 5 Completion &amp; Anti-Hallucination Audit (T25–T31)</div>
-    <h1>Dynamic MRI DIR Motion Fields, All 9 Ziva VFX 2.2 Sequences, 60-Subject sEMG Scaling &amp; UQ</h1>
-    <p>Verified SimpleITK Diffeomorphic Demons DIR on <code>SUB-001</code> lower-face MRI, evaluated all 9 Tier-A Ziva VFX 2.2 FEM trajectories alongside <code>a3-stochastic-V1</code> LBS jitter &amp; 60-subject sEMG cohorts, tested the dimensionless Hill sEMG-to-deformation law, and established Monte Carlo 95% confidence intervals + geodesic electrode-shift stability.</p>
+    <h1>Synthetic MRI DIR Motion Fields, All 9 Ziva VFX 2.2 Sequences, MaM sEMG Comparison &amp; UQ</h1>
+    <p>Tested SimpleITK Diffeomorphic Demons DIR on <code>SUB-001</code> lower-face MRI, evaluated all 9 Tier-A Ziva VFX 2.2 FEM trajectories alongside <code>a3-stochastic-V1</code> LBS jitter &amp; the 20-participant MaM cohort, tested the dimensionless Hill sEMG-to-deformation law, and established Monte Carlo 95% confidence intervals + geodesic electrode-shift stability.</p>
     <div class="pills">
+      <a class="pill" href="dynamic_mri_viewer.html">Dynamic MRI Viewer</a>
+      <a class="pill" href="lbs_vs_fem_animation.html">LBS vs. FEM Animation</a>
       <a class="pill" href="phase4_report.html">← Phase 4 Report</a>
       <a class="pill" href="semg_audit_report.html">T5 sEMG Audit</a>
       <a class="pill" href="qa_notes.html">Discord Q&amp;A Recap</a>
@@ -51,54 +58,116 @@
   </div>
 
   <div class="cards">
-    <div class="card"><div class="k">Diffeomorphic DIR (T26)</div><div class="v">Dice 0.956</div><div class="s">AU12: 0.787→0.956 · ICE=0.152 mm · 100.00% det(F)&gt;0</div></div>
+    <div class="card"><div class="k">Diffeomorphic DIR (T26)</div><div class="v">Dice 0.971</div><div class="s">AU12: 0.821→0.971 · ICE=0.157 mm · 100.00% det(F)&gt;0</div></div>
     <div class="card"><div class="k">Ziva VFX 2.2 Suite (T27/T29)</div><div class="v">9 Tier-A Sequences</div><div class="s">LBS deficit 1.723 mm vs FEM surrogate 0.253 mm · a3 jitter 2.6–3.1×</div></div>
-    <div class="card"><div class="k">Hill EMG↔Ziva Law (T30)</div><div class="v">ρ = +0.236</div><div class="s">p = 0.2369 across 27 muscle×expression pairs</div></div>
-    <div class="card"><div class="k">Bootstrap 95% CI (T31)</div><div class="v">4.71–8.38 mm</div><div class="s">Multi-tissue ASSD 95% CI · HD95 CI: 11.57–21.58 mm</div></div>
+    <div class="card"><div class="k">Hill EMG↔Ziva Association (T30)</div><div class="v">ρ = +0.236</div><div class="s">p = 0.2369 across 27 muscle×expression pairs</div></div>
+    <div class="card"><div class="k">Bootstrap 95% CI (T31)</div><div class="v">3.29–5.77 mm</div><div class="s">Multi-tissue ASSD 95% CI · HD95 CI: 8.25–14.78 mm</div></div>
   </div>
 
   <section>
-    <h2>1. Diffeomorphic MRI DIR Motion Extraction (T25–T26) &amp; Study 1 Regional Integrity (T28)</h2>
+    <h2>1. Synthetic MRI DIR Motion Recovery (T25–T26) &amp; Study 1 Regional Integrity (T28)</h2>
+    <p>Phase 3 uses independent GRACE + MedSAM2 segmentation of neutral SUB-001 MRI.
+    MRI landmarks guide frontalis and OOC. Maya v15 supplies separate FEM trajectories and contributes
+    no geometry to the MRI masks. Phase 5 applies synthetic AU12 and AU25 warps to test DIR recovery.
+    In-vivo expression scans remain pending.</p>
     <figure>
       <img src="assets/phase5/t26_dir_motion_field_qc.png" alt="DIR Motion Field QC" />
-      <figcaption><strong>Figure 1 (T25–T26):</strong> SimpleITK Diffeomorphic Demons 3D motion &amp; Jacobian determinant recovery on <code>SUB-001</code> lower-face MRI (`AU12_smile`: Dice 0.787 → 0.956, ICE = 0.152 mm; `AU25_jaw_open`: Dice 0.847 → 0.993, ICE = 0.070 mm).</figcaption>
+      <figcaption><strong>Figure 1 (T25–T26):</strong> SimpleITK Diffeomorphic Demons 3D motion &amp; Jacobian determinant recovery on <code>SUB-001</code> lower-face MRI (`AU12_smile`: Dice 0.821 → 0.971, ICE = 0.157 mm; `AU25_jaw_open`: Dice 0.870 → 0.996, ICE = 0.071 mm).</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Overlap and inverse consistency check different aspects of the recovered motion.
+        <strong>Conclusion:</strong> Dice improves for both tasks, but better overlap alone cannot verify each tissue trajectory.</div>
     </figure>
     <table>
       <thead><tr><th>Anatomical Region (Study 1 — T28)</th><th>Mean ASSD (mm)</th><th>Mean HD95 (mm)</th><th>Mean Centroid Δ (mm)</th></tr></thead>
-      <tbody><tr><td><strong>Upper Face (Skull, Frontalis, Eyeballs, OOC)</strong></td><td>4.81 mm</td><td>11.47 mm</td><td>7.43 mm</td></tr><tr><td><strong>Lower Face (Mandible, OOR, Tongue)</strong></td><td>8.95 mm</td><td>22.46 mm</td><td>9.51 mm</td></tr><tr><td><strong>Outer Envelope (Skin/Subcutis)</strong></td><td>9.00 mm</td><td>26.60 mm</td><td>74.12 mm</td></tr></tbody>
+      <tbody><tr><td><strong>Upper Face (Skull, Frontalis, Eyeballs, OOC)</strong></td><td>3.26 mm</td><td>8.00 mm</td><td>6.45 mm</td></tr><tr><td><strong>Lower Face (Mandible, OOR, Tongue)</strong></td><td>5.83 mm</td><td>14.45 mm</td><td>9.13 mm</td></tr><tr><td><strong>Outer Envelope (Skin/Subcutis)</strong></td><td>7.49 mm</td><td>21.90 mm</td><td>77.35 mm</td></tr></tbody>
     </table>
   </section>
 
   <section>
-    <h2>2. Study 2 — Dynamic Kinematics Across All 9 Tier-A Ziva VFX 2.2 Sequences &amp; Solver Audit (T27, T29)</h2>
+    <h2>2. Study 2 — LBS vs. Nonlinear FEM and Solver Stability Across Nine Ziva Sequences (T27, T29)</h2>
+    <a class="launch" href="lbs_vs_fem_animation.html">Launch Interactive 3D LBS vs. Nonlinear FEM Animation Comparison →</a>
     <figure>
       <img src="assets/phase5/t29_dynamic_kinematics_and_semg.png" alt="Dynamic Kinematics and Solver Audit" />
       <figcaption><strong>Figure 2 (T27, T29):</strong> Left: OOR &amp; skin peak 3D excursions across all 9 Tier-A Ziva VFX 2.2 FEM sequences. Center: Linear Blend Skinning (LBS) deficit vs. nonlinear FEM residual surrogate. Right: <code>a3-stochastic-V1</code> solver wasted-motion ratio (2.62–3.08× path jitter).</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Peak displacement and path length distinguish expression amplitude from wasted motion.
+        <strong>Conclusion:</strong> The solver paths show excess travel, and the LBS residual is a surrogate for nonlinear motion.</div>
     </figure>
     <table>
       <thead><tr><th>Tier-A Ziva Sequence</th><th>Frames</th><th>OOR Peak</th><th>Skin Peak</th><th>Jaw Angle</th><th>Peak Strain Energy</th><th>Apex Area Ratio</th><th>Jaw Orth. Err</th></tr></thead>
       <tbody><tr><td><code>AU12</code></td><td>23</td><td>8.99 mm</td><td>5.34 mm</td><td>0.0°</td><td>153.63 mJ</td><td>1.0042</td><td><code>0.0e+00</code></td></tr><tr><td><code>AU12L</code></td><td>37</td><td>6.06 mm</td><td>4.06 mm</td><td>0.0°</td><td>26.05 mJ</td><td>1.0012</td><td><code>0.0e+00</code></td></tr><tr><td><code>AU22</code></td><td>23</td><td>8.29 mm</td><td>9.11 mm</td><td>0.6°</td><td>106.11 mJ</td><td>1.0065</td><td><code>0.0e+00</code></td></tr><tr><td><code>AU25</code></td><td>23</td><td>3.26 mm</td><td>2.49 mm</td><td>0.0°</td><td>12.94 mJ</td><td>0.9990</td><td><code>0.0e+00</code></td></tr><tr><td><code>happy_compound</code></td><td>23</td><td>6.75 mm</td><td>4.01 mm</td><td>0.0°</td><td>67.54 mJ</td><td>1.0016</td><td><code>0.0e+00</code></td></tr><tr><td><code>head_shake</code></td><td>23</td><td>0.20 mm</td><td>2.06 mm</td><td>0.0°</td><td>88.90 mJ</td><td>1.0001</td><td><code>0.0e+00</code></td></tr><tr><td><code>phoneme_AA</code></td><td>23</td><td>16.97 mm</td><td>24.62 mm</td><td>5.2°</td><td>313.32 mJ</td><td>1.0664</td><td><code>0.0e+00</code></td></tr><tr><td><code>phoneme_EH</code></td><td>23</td><td>9.04 mm</td><td>14.09 mm</td><td>2.8°</td><td>98.28 mJ</td><td>1.0324</td><td><code>0.0e+00</code></td></tr><tr><td><code>phoneme_N</code></td><td>23</td><td>10.51 mm</td><td>14.58 mm</td><td>2.7°</td><td>111.03 mJ</td><td>1.0325</td><td><code>0.0e+00</code></td></tr></tbody>
     </table>
-  </section>
-
-  <section>
-    <h2>3. Study 3 — Energy Dynamics &amp; Dimensionless Hill sEMG-to-Mechanics Law (T30, Answering Q2)</h2>
+    
     <figure>
-      <img src="assets/phase5/t30_energy_and_hill_emg_law.png" alt="Energy Dynamics and Hill EMG Law" />
-      <figcaption><strong>Figure 3 (T30):</strong> Left: Smooth monotonic Neo-Hookean strain-energy trajectories (<code>mJ</code>) across 5 Ziva VFX 2.2 expressions. Right: Positive correlation (Spearman ρ = +0.236, p = 0.2369) between MaM 20-subject normalized sEMG activation <code>a(t)</code> and Ziva FEM regional displacement at Fridlund electrode sites.</figcaption>
+      <img src="assets/phase5/t29_lbs_vs_fem_keyframes.png" alt="LBS and nonlinear FEM at matched animation frames" />
+      <figcaption><strong>Figure 2B (T29).</strong> Linear blend skinning and nonlinear FEM at matched frames.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Matched frames reveal local shape differences that peak excursion hides.
+        <strong>Conclusion:</strong> The frames show where the methods diverge, but human motion data are needed to judge accuracy.</div>
     </figure>
   </section>
 
   <section>
-    <h2>4. Uncertainty Quantification — MRI Boundary Jitter &amp; Geodesic Electrode Stabilization (T31, Answering Q5)</h2>
+    <h2>3. Study 3 — Energy Dynamics &amp; Testing Whether Normalized sEMG Maps Proportionally to Facial Deformation (T30)</h2>
+    <p class="question"><strong>Research Question:</strong> Since sEMG is measured in µV and deformation in mm, does dimensionless Hill normalization reveal a proportional relationship between human activation and Ziva FEM displacement?</p>
+    <figure>
+      <img src="assets/phase5/t30_energy_and_hill_emg_law.png" alt="Energy Dynamics and Hill EMG Comparison" />
+      <figcaption><strong>Figure 3 (T30):</strong> Left: Neo-Hookean strain-energy trajectories (<code>mJ</code>) across 5 Ziva VFX 2.2 expressions. Right: Rank association (Spearman ρ = +0.236, p = 0.2369) between MaM 20-subject normalized sEMG activation <code>a(t)</code> and Ziva FEM regional displacement at Fridlund electrode sites.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> We test whether normalized human sEMG tracks regional Ziva displacement.
+        <strong>Conclusion:</strong> The weak Spearman association in unpaired cross-subject cohorts cannot yet establish a statistically significant proportional law. Confirmation requires same-subject synchronized sEMG (T36), verified electrode-to-muscle correspondence and nonlinear active-fiber mechanics.</div>
+    </figure>
+  </section>
+
+  <section>
+    <h2>4. Uncertainty Quantification — MRI Boundary Jitter &amp; Single-Electrode Placement Bias on Curved Sphincters (T31)</h2>
+    <p class="question"><strong>Research Question:</strong> Does sampling contraction at one Fridlund site bias estimates on curved lip and eye muscles (OOR and OOC), and how does 3D geodesic projection stabilize sampling?</p>
     <figure>
       <img src="assets/phase5/t31_uq_and_geodesic_sensitivity.png" alt="UQ and Geodesic Sensitivity" />
       <figcaption><strong>Figure 4 (T31):</strong> Left: Monte Carlo 95% confidence intervals under ±0.5–1.5 mm MRI segmentation boundary perturbation. Right: Geodesic surface-projected 5 mm shifts + regional fiber-strain integration vs. flat XY chord shifts on <code>happy_compound</code>.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Boundary jitter and electrode shifts test sensitivity to two placement errors.
+        <strong>Conclusion:</strong> Geodesic projection keeps probes on the skin, while regional fiber strain still depends on placement.</div>
     </figure>
     <table>
       <thead><tr><th>Fridlund Site</th><th>Flat XY Shift Max Off-Surface Gap</th><th>Geodesic Shift Max Gap</th><th>Geodesic Regional Strain SD</th></tr></thead>
       <tbody><tr><td><strong>Orbicularis Oris_l</strong></td><td>2.88 mm</td><td><strong>0.0000 mm</strong></td><td>0.348%</td></tr><tr><td><strong>Orbicularis Oris_r</strong></td><td>2.44 mm</td><td><strong>0.0000 mm</strong></td><td>0.932%</td></tr><tr><td><strong>Orbicularis Oculi_l</strong></td><td>3.30 mm</td><td><strong>0.0000 mm</strong></td><td>0.109%</td></tr><tr><td><strong>Orbicularis Oculi_r</strong></td><td>2.62 mm</td><td><strong>0.0000 mm</strong></td><td>0.021%</td></tr><tr><td><strong>Medialer Frontalis_l</strong></td><td>2.41 mm</td><td><strong>0.0000 mm</strong></td><td>0.003%</td></tr><tr><td><strong>Zygomaticus_l</strong></td><td>4.14 mm</td><td><strong>0.0000 mm</strong></td><td>0.016%</td></tr></tbody>
     </table>
+  </section>
+  
+  <section>
+    <h2>Teammate sEMG Findings &amp; Simulation Audit Highlights (Oleh, Nikolay &amp; Richard)</h2>
+    <h3>Question A — Do simulated muscles switch on in human order? (Nikolay’s audit)</h3>
+    <p><strong>No.</strong> Median onset in 2048 Hz Mimetic 2015 smiles followed
+    Zygomaticus → Orbicularis Oculi (+35 ms, p = 0.012) → Orbicularis Oris (+188 ms, p = 0.001).
+    Both delays are relative to Zygomaticus (Kendall’s W = 0.75).</p>
+    <p><code>a3-stochastic-V1</code> applies constant <code>activation = 0.8</code> simultaneously.
+    The model lips reached 50% excursion at 20% smile progress versus 40–45% in MaM (20 participants).
+    This displacement comparison measures motion timing separately from electrical onset.</p>
+    <h3>Question B — Can a single electrode spot bias the comparison? (Richard’s question)</h3>
+    <p><strong>Frontalis — no bias detected in this test.</strong> All 49/49 (100%) shifted placements agreed on the flat forehead.
+    <strong>OOR and OOC — yes.</strong> These ring muscles have steep strain gradients.
+    Nikolay’s flat XY shifts (<code>dz = 0</code>) left gaps up to 2.88 mm at the lips and 3.30 mm around the eyes.</p>
+    <p>Geodesic projection onto the 3D surface reduced the measured gaps to &lt; 0.001 mm.
+    Regional fiber strain still varied with location. At OOR_r its standard deviation was 0.93% versus 0.80% for the flat chord.</p>
+    <h3>Question C — How stable are the a3-stochastic-V1 paths?</h3>
+    <p>The wasted-motion ratio ranged from <strong>2.62×–3.08×</strong> against an ideal 1.0×.
+    <a href="../docs/issues/a3-stochastic-v1-solver-jitter.md">Track the solver jitter engineering handoff →</a></p>
+    <p>Sources include the <a href="qa_notes.html">Discord Q&amp;A</a> and <a href="semg_audit_report.html">T5 audit</a>.</p>
+  </section>
+  <section>
+    <h2>3D Fridlund Virtual Electrode Placement Map</h2>
+    
+    <figure>
+      <img src="assets/semg_audit/t5_fridlund_virtual_electrodes_3d.png" alt="Bilateral lip, eye and medial forehead electrodes and 5 mm shift sensitivity" />
+      <figcaption><strong>Fridlund map.</strong> Oleh and Richard’s Fridlund pairs on the v15 face and the 5 mm shift test on happy_compound.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> A flat shift can lift a probe away from curved skin.
+        <strong>Conclusion:</strong> Projection restored contact at all six tested sites, but regional strain variability did not consistently decrease.</div>
+    </figure>
+    <p>Source mesh <code>jack01_MODEL|skin_cloth</code>, rest coordinates in mm (XYZ, −X participant left, +Y up, −Z forward).
+    Each source unit equals 10.0 / 15.8 mm. The map shows medial frontalis pairs.</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Site</th><th>Channel</th><th>Landmark</th><th>Contact 1 → 2 (mm)</th></tr></thead>
+      <tbody><tr><th scope='row'>Lips L</th><td>Orbicularis Oris_l</td><td>Lower lip, just below and medial to the mouth corner</td><td><code>(-21.72, -67.23, +0.35) → (-14.29, -67.59, -5.87)</code></td></tr><tr><th scope='row'>Lips R</th><td>Orbicularis Oris_r</td><td>Lower lip, just below and medial to the mouth corner</td><td><code>(+17.02, -67.61, -2.22) → (+9.20, -67.73, -7.93)</code></td></tr><tr><th scope='row'>Eye L</th><td>Orbicularis Oculi_l</td><td>Inferolateral orbital rim, angled down and inward</td><td><code>(-48.07, +10.24, +14.43) → (-40.08, +7.13, +9.11)</code></td></tr><tr><th scope='row'>Eye R</th><td>Orbicularis Oculi_r</td><td>Inferolateral orbital rim, angled down and inward</td><td><code>(+45.93, +10.12, +14.62) → (+38.86, +5.10, +9.68)</code></td></tr><tr><th scope='row'>Frontalis L</th><td>Medialer Frontalis_l</td><td>Above the medial brow, toward the hairline</td><td><code>(-9.55, +52.46, -8.91) → (-11.45, +61.65, -5.05)</code></td></tr><tr><th scope='row'>Frontalis R</th><td>Medialer Frontalis_r</td><td>Above the medial brow, toward the hairline</td><td><code>(+6.00, +51.78, -9.26) → (+7.94, +61.04, -5.61)</code></td></tr></tbody>
+    </table></div>
+    <p><strong>Discord correspondence checks.</strong> Verify that <code>OOR_r</code> follows the right lower lip around the curved mouth corner.
+    Check the lateral brow separately from the medial pair because curvature changes the local fiber direction under a shifted probe.
+    In MaM the left lateral frontalis channel tracked jaw opening most strongly (r = 0.388), which alone cannot prove a channel swap.</p>
   </section>
 </div>
 </body>

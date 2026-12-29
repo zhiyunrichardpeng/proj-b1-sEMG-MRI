@@ -2,18 +2,20 @@
 
 Builds:
   - Watertight Taubin-smoothed `.stl` surface meshes in exact physical `mm` for every
-    Maya `v15` priority tissue (`< 2%` voxel-vs-mesh volume conservation verified).
+    MRI tissue (voxel and mesh volumes reported separately).
   - Conformal multi-material 3D volumetric tetrahedral mesh (`.vtu`) via Kuhn/Freudenthal
     5-tet decomposition on an isotropic resampled atlas grid, guaranteeing 100% conformal
     shared nodes across tissue interfaces and `det(J) > 0` on 100.0% of tetrahedra.
   - Automated QA gate & visual suite (`t18_multitissue_orthogonal_overlays.png`,
-    `t18_3d_v15_anatomy_cutaway.png`, `t18_soft_tissue_depth_and_symmetry.png`).
+    `t18_3d_v15_anatomy_cutaway.png`, optional `t18_mri_vs_v15_reference_qa.png`,
+    `t18_soft_tissue_depth_and_symmetry.png`).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,20 +30,29 @@ from src.phase3_multitissue_segment import TISSUE_LABEL_IDS
 ROOT = Path(__file__).resolve().parents[1]
 
 TISSUE_COLORS_HEX: dict[str, str] = {
-    "skin_and_subcutis": "#f1c27d",
-    "skull": "#e2e8f0",
-    "mandible": "#cbd5e1",
-    "eyeball_l": "#38bdf8",
+    "skin_and_subcutis": "#e6b98a",
+    "skull": "#dcd6ca",
+    "mandible": "#5c7fa3",
+    "eyeball_l": "#0284c7",
     "eyeball_r": "#0ea5e9",
-    "orbicularis_oris": "#ef4444",
-    "orbicularis_oculi_l": "#f97316",
-    "orbicularis_oculi_r": "#fb923c",
-    "frontalis": "#a855f7",
-    "tongue": "#ec4899",
-    "masseter_l": "#22c55e",
-    "masseter_r": "#16a34a",
-    "temporalis_l": "#eab308",
-    "temporalis_r": "#ca8a04",
+    "orbicularis_oris": "#dc2626",
+    "orbicularis_oculi_l": "#ea580c",
+    "orbicularis_oculi_r": "#f97316",
+    "frontalis": "#7c3aed",
+    "tongue": "#db2777",
+    "masseter_l": "#16a34a",
+    "masseter_r": "#15803d",
+    "temporalis_l": "#ca8a04",
+    "temporalis_r": "#a16207",
+}
+
+
+TISSUE_COLORS_2D_HEX = {
+    **TISSUE_COLORS_HEX,
+    "skull": "#eab308",
+    "mandible": "#2563eb",
+    "temporalis_l": "#14b8a6",
+    "temporalis_r": "#0d9488",
 }
 
 
@@ -56,42 +67,86 @@ def reconstruct_tissue_surface_mm(
     sx, sy, sz = (float(x) for x in spacing_xyz_mm)
     voxel_vol_cm3 = float(mask_u8.sum()) * sx * sy * sz / 1000.0
 
-    # Pad by 2 voxels and apply a tiny continuous Gaussian filter (sigma=0.45) before Marching Cubes:
-    # removes discrete diagonal pinch-edges (guaranteeing 100% watertight manifold surfaces) and stair-stepping
+    # Smooth in voxel space before applying the physical LPS affine.
     from scipy import ndimage
 
-    padded = np.pad(mask_u8.astype(np.float32), 2, mode="constant", constant_values=0.0)
-    smooth_field = ndimage.gaussian_filter(padded, sigma=0.45)
-    verts_zyx, faces, _, _ = marching_cubes(smooth_field, level=0.5, spacing=(1.0, 1.0, 1.0))
-    # Undo pad offset and map index (x, y, z) -> exact physical LPS mm
-    idx_xyz = np.column_stack([verts_zyx[:, 2] - 2.0, verts_zyx[:, 1] - 2.0, verts_zyx[:, 0] - 2.0])
+    region = ndimage.find_objects(mask_u8, max_label=1)[0]
+    if region is None:
+        raise ValueError("Cannot reconstruct an empty tissue mask")
+    padded = np.pad(mask_u8[region].astype(np.float32), 3)
+    smooth_field = ndimage.gaussian_filter(padded, sigma=0.85)
+    verts_zyx, faces = _volume_matched_surface(smooth_field, float(mask_u8.sum()))
+    # Undo crop and padding before mapping voxel indices to physical LPS mm.
+    offset = np.array([axis.start - 3 for axis in region])
+    idx_xyz = (verts_zyx + offset)[:, ::-1]
     dir_mat = np.asarray(direction_lps, dtype=np.float64).reshape(3, 3)
     origin = np.asarray(origin_xyz_mm, dtype=np.float64)
     sp_vec = np.asarray([sx, sy, sz], dtype=np.float64)
     verts_mm = (idx_xyz * sp_vec) @ dir_mat.T + origin
 
-    mesh = trimesh.Trimesh(vertices=verts_mm, faces=faces, process=True)
+    mesh = trimesh.Trimesh(vertices=verts_mm, faces=faces, process=False)
     trimesh.repair.fix_normals(mesh)
     if smooth_iters > 0 and len(mesh.faces) > 20:
-        trimesh.smoothing.filter_taubin(mesh, lamb=0.45, nu=-0.48, iterations=smooth_iters)
+        raw_verts = mesh.vertices.copy()
+        iters_try = smooth_iters
+        while iters_try > 0:
+            mesh.vertices = raw_verts.copy()
+            trimesh.smoothing.filter_taubin(mesh, lamb=0.45, nu=0.47, iterations=iters_try)
+            if mesh.is_watertight and int(np.sum(mesh.area_faces <= 1e-9)) == 0:
+                break
+            iters_try //= 2
+        else:
+            mesh.vertices = raw_verts
         trimesh.repair.fix_normals(mesh)
 
-    mesh_vol_cm3 = abs(float(mesh.volume)) / 1000.0 if mesh.is_watertight else voxel_vol_cm3
-    vol_delta_pct = abs(mesh_vol_cm3 - voxel_vol_cm3) / max(voxel_vol_cm3, 1e-6) * 100.0
+    return mesh, _surface_stats(mesh, voxel_vol_cm3)
 
-    # Check degenerate zero-area faces
-    n_degen = int(np.sum(mesh.area_faces <= 1e-9))
 
-    stats = {
+def _volume_matched_surface(field: np.ndarray, target_voxels: float) -> tuple[np.ndarray, np.ndarray]:
+    """Compensate for Gaussian erosion, especially on sheets thinner than two voxels."""
+    level = min(0.5, 0.8 * float(field.max()))
+    best_error = float("inf")
+    best = None
+    previous = None
+    low, high = 0.02, float(field.max())
+    for _ in range(7):
+        vertices, faces, _, _ = marching_cubes(field, level=level)
+        # Integrate signed triangle volumes in index space. The affine scales both volumes equally.
+        a, b, c = vertices[faces].astype(np.float64).transpose(1, 0, 2)
+        volume = abs(float(np.einsum("ij,ij->", a, np.cross(b, c)))) / 6
+        error = volume / target_voxels - 1
+        if abs(error) < best_error:
+            best_error = abs(error)
+            best = vertices, faces
+        if best_error < 0.005:
+            break
+        if error < 0:
+            high = level
+        else:
+            low = level
+        # Bracketed secant step avoids repeated full-grid scans when close to the target.
+        candidate = level + 0.05 * np.sign(error)
+        if previous is not None and error != previous[1]:
+            candidate = level - error * (level - previous[0]) / (error - previous[1])
+        previous = level, error
+        level = float(candidate) if low < candidate < high else (low + high) / 2
+    assert best is not None
+    return best
+
+
+def _surface_stats(mesh: trimesh.Trimesh, voxel_vol_cm3: float | None = None) -> dict[str, Any]:
+    mesh_vol_cm3 = abs(float(mesh.volume)) / 1000.0
+    stats: dict[str, Any] = {
         "n_vertices": int(len(mesh.vertices)),
         "n_faces": int(len(mesh.faces)),
         "is_watertight": bool(mesh.is_watertight),
-        "degenerate_faces": n_degen,
-        "voxel_volume_cm3": round(voxel_vol_cm3, 3),
+        "degenerate_faces": int(np.sum(mesh.area_faces <= 1e-9)),
         "mesh_volume_cm3": round(mesh_vol_cm3, 3),
-        "volume_delta_pct": round(vol_delta_pct, 3),
     }
-    return mesh, stats
+    if voxel_vol_cm3 is not None:
+        stats["voxel_volume_cm3"] = round(voxel_vol_cm3, 3)
+        stats["volume_delta_pct"] = round(100 * abs(mesh_vol_cm3 - voxel_vol_cm3) / max(voxel_vol_cm3, 1e-6), 3)
+    return stats
 
 
 def build_conformal_tet_mesh_from_atlas(
@@ -216,12 +271,163 @@ def build_conformal_tet_mesh_from_atlas(
     return points_mm, tets, labels, stats
 
 
+_BONES = ("skull", "mandible")
+_REFERENCE = (
+    *_BONES, "eyeball_l", "eyeball_r", "orbicularis_oris",
+    "orbicularis_oculi_l", "orbicularis_oculi_r", "frontalis",
+)
+_ANTERIOR = _REFERENCE
+_LATERAL = (*_BONES, "temporalis_l", "masseter_l", "tongue", "orbicularis_oris")
+_BACKGROUND = "#f4f6f9"
+_Surfaces = dict[str, trimesh.Trimesh]
+
+
+def _t1_slice_support(reg_dir: Path, participant_id: str, unified: Any) -> np.ndarray:
+    """Phase 2 resamples T2 onto native T1 and preserves T1 axes on the unified grid."""
+    import SimpleITK as sitk
+
+    native = sitk.ReadImage(str(reg_dir / f"{participant_id}_t2w_in_t1.nii.gz"))
+    native_z = np.array([
+        native.TransformPhysicalPointToContinuousIndex(unified.TransformIndexToPhysicalPoint((0, 0, z)))[2]
+        for z in range(unified.GetSize()[2])
+    ])
+    return ((native_z >= -0.5) & (native_z < native.GetSize()[2] - 0.5))[:, None, None]
+
+
+def _tissue_legend(fig: Any, names: set[str], columns: int, colors: dict[str, str] = TISSUE_COLORS_HEX) -> None:
+    from matplotlib.patches import Patch
+
+    handles = [
+        Patch(facecolor=color, label=name.replace("_", " ").title())
+        for name, color in colors.items() if name in names
+    ]
+    fig.legend(
+        handles=handles, loc="lower center", ncol=columns, frameon=False,
+        labelcolor="#334155", fontsize=10, handlelength=1.5, columnspacing=1.6,
+        borderaxespad=1.2, labelspacing=0.8,
+    )
+
+
+def _render_panel(
+    meshes: _Surfaces, names: tuple[str, ...], center: np.ndarray, radius: float,
+    *, targets: _Surfaces | None = None,
+) -> np.ndarray:
+    """Render with a parallel camera in LPS mm (+X left, -Y anterior, +Z superior)."""
+    import pyvista as pv
+
+    offset = np.array([1.0, -0.32, 0.08] if names == _LATERAL else [0.0, -1.0, 0.0])
+    plotter = pv.Plotter(off_screen=True, window_size=[1200, 1200])
+    try:
+        plotter.set_background(_BACKGROUND)  # type: ignore[call-arg]
+        for name in names:
+            if name not in meshes:
+                continue
+            surface = pv.wrap(meshes[name])
+            if targets is None:
+                plotter.add_mesh(
+                    surface, color=TISSUE_COLORS_HEX[name], opacity=1.0, smooth_shading=True,
+                    ambient=0.22, diffuse=0.72, specular=0.14, specular_power=24,
+                )
+            else:
+                # VTK measures distance to the closest triangle, including its edges and interior.
+                distances = surface.compute_implicit_distance(pv.wrap(targets[name]))
+                plotter.add_mesh(
+                    surface, scalars=np.abs(distances["implicit_distance"]), preference="point",
+                    cmap="viridis", clim=[0, 10], show_scalar_bar=False, lighting=False,
+                )
+        plotter.camera_position = [tuple(center + 4 * radius * offset), tuple(center), (0, 0, 1)]
+        plotter.enable_parallel_projection()  # type: ignore[call-arg]
+        plotter.camera.parallel_scale = radius
+        plotter.reset_camera_clipping_range()
+        return np.asarray(plotter.screenshot())
+    finally:
+        plotter.close()
+
+
+def _compose_anatomy(
+    path: Path, title: str, panels: list[tuple[str, _Surfaces, tuple[str, ...]]],
+) -> None:
+    """Fit one physical field of view to all visible structures, including the aligned reference."""
+    import matplotlib.pyplot as plt
+
+    visible = {name for _, meshes, names in panels for name in names if name in meshes}
+    surfaces = {id(mesh): mesh for _, meshes, names in panels for name, mesh in meshes.items() if name in names}
+    bounds = np.vstack([mesh.bounds for mesh in surfaces.values()])
+    center = (bounds.min(axis=0) + bounds.max(axis=0)) / 2
+    radius = 1.06 * max(float(np.linalg.norm(mesh.vertices - center, axis=1).max()) for mesh in surfaces.values())
+    fig, axes = plt.subplots(1, len(panels), figsize=(6 * len(panels), 8.6), facecolor=_BACKGROUND)
+    try:
+        fig.suptitle(title, color="#0f172a", fontsize=14 if len(panels) == 2 else 18, fontweight="bold", y=0.975)
+        fig.subplots_adjust(left=0.01, right=0.99, bottom=0.16, top=0.85, wspace=0.025)
+        for ax, (label, meshes, names) in zip(axes, panels, strict=True):
+            ax.imshow(_render_panel(meshes, names, center, radius))
+            ax.set_title(label, fontsize=12, color="#334155", fontweight="bold", pad=10)
+            ax.axis("off")
+        _tissue_legend(fig, visible, 4)
+        fig.savefig(path, dpi=200)
+    finally:
+        plt.close(fig)
+
+
+def _render_v15_comparison(path: Path, participant_id: str, meshes: _Surfaces) -> bool:
+    """Fit only the right panel in memory. Both inputs are already in physical mm."""
+    from src.spatial_registration import apply_transform, fit_umeyama_transform, load_c7_v15_anatomical_meshes_mm
+
+    if os.environ.get("C7_DATA_DIR"):
+        directory = Path(os.environ["C7_DATA_DIR"])
+    else:
+        from src.phase4_pipeline import C7_DATA_DIR
+
+        directory = C7_DATA_DIR
+    if not directory.is_dir():
+        return False
+
+    def anchors(vertices: dict[str, np.ndarray], superior: int) -> np.ndarray:
+        eyes = np.stack([vertices[name].mean(axis=0) for name in ("eyeball_l", "eyeball_r")])
+        # Use skull apex (both MRI and v15 cover the full cranial vault) plus OOR center for true head scale.
+        apex = eyes.mean(axis=0)
+        apex[superior] = vertices["skull"][:, superior].max()
+        mouth = vertices["orbicularis_oris"].mean(axis=0)
+        points = np.vstack((eyes, apex, mouth))
+        if not np.isfinite(points).all() or np.linalg.matrix_rank(points[1:] - points[0]) < 2:
+            raise ValueError("Invalid craniofacial landmarks")
+        return points
+
+    try:
+        vertices, faces, _ = load_c7_v15_anatomical_meshes_mm(directory)
+        mri = {name: np.asarray(mesh.vertices) for name, mesh in meshes.items()}
+        # Maya Y-up to SimpleITK LPS Z-up. Never transform participant meshes.
+        transform = fit_umeyama_transform(anchors(vertices, 1), anchors(mri, 2), allow_scale=True)
+        reference = {
+            name: trimesh.Trimesh(apply_transform(vertices[name], *transform), faces[name], process=False)
+            for name in _REFERENCE if name in vertices and name in faces and name in meshes
+        }
+    except (OSError, KeyError, TypeError, ValueError, np.linalg.LinAlgError) as exc:
+        print(f"Skipping optional v15 comparison ({type(exc).__name__})", file=sys.stderr)
+        return False
+    shared = tuple(reference)
+    if not shared:
+        return False
+    _compose_anatomy(path, f"Independent {participant_id} MRI Anatomy vs. Held-Out Lab Maya v15 Reference (Shared LPS mm)", [
+        (f"{participant_id} MRI · Independent GRACE + MedSAM2", meshes, shared),
+        ("Lab Maya v15 · Held-Out Artist Reference", reference, shared),
+    ])
+    return True
+
+
+def _atlas_path(directory: Path, participant_id: str, metrics: dict[str, Any]) -> Path:
+    """Use the segmenter's recorded filename within the local Phase 3 directory."""
+    if metrics.get("participant_id", participant_id) != participant_id:
+        raise ValueError("Phase 3 metrics belong to another participant")
+    filename = metrics.get("atlas_nifti") or f"{participant_id}_multitissue_atlas.nii.gz"
+    return directory / Path(filename).name
+
+
 def run_phase3_meshing_and_qa(participant_id: str = "SUB-001") -> dict[str, Any]:
     """Run T17 surface + conformal volumetric meshing and T18 automated anatomy QA."""
     import matplotlib
 
     matplotlib.use("Agg")
-    import matplotlib.patches as mpatches
     import matplotlib.pyplot as plt
     import pyvista as pv
     import SimpleITK as sitk
@@ -234,7 +440,10 @@ def run_phase3_meshing_and_qa(participant_id: str = "SUB-001") -> dict[str, Any]
     mesh_dir.mkdir(parents=True, exist_ok=True)
     assets_dir.mkdir(parents=True, exist_ok=True)
 
-    atlas_img = sitk.ReadImage(str(p3_dir / f"{participant_id}_v15_multitissue_atlas.nii.gz"))
+    t12_t15 = json.loads((p3_dir / "t12_t15_multitissue_metrics.json").read_text(encoding="utf-8"))
+    if t12_t15.get("segmentation_mode") == "atlas_guided_hybrid_v15":
+        raise ValueError("Regenerate Phase 3 masks with independent GRACE + MedSAM2 before meshing.")
+    atlas_img = sitk.ReadImage(str(_atlas_path(p3_dir, participant_id, t12_t15)))
     atlas = sitk.GetArrayFromImage(atlas_img)
     sp_raw = atlas_img.GetSpacing()
     orig_raw = atlas_img.GetOrigin()
@@ -242,20 +451,18 @@ def run_phase3_meshing_and_qa(participant_id: str = "SUB-001") -> dict[str, Any]
     origin = (float(orig_raw[0]), float(orig_raw[1]), float(orig_raw[2]))
     direction = tuple(float(x) for x in atlas_img.GetDirection())
 
-    t12_t15 = json.loads((p3_dir / "t12_t15_multitissue_metrics.json").read_text(encoding="utf-8"))
-
     # 1. T17 Surface Meshes (Watertight STL per tissue)
     surface_meshes: dict[str, trimesh.Trimesh] = {}
     surface_stats: dict[str, dict[str, Any]] = {}
     for name in TISSUE_LABEL_IDS:
-        m_path = indiv_dir / f"{participant_id}_{name}.nii.gz"
-        if not m_path.is_file():
-            continue
-        m_arr = sitk.GetArrayFromImage(sitk.ReadImage(str(m_path)))
-        if int(m_arr.sum()) < 20:
-            continue
-        # Light smoothing (3 iters) preserves tight volume accuracy on thin sheets; 6 iters on large structures
-        iters = 3 if name in ("frontalis", "orbicularis_oculi_l", "orbicularis_oculi_r") else 6
+        mask = sitk.ReadImage(str(indiv_dir / f"{participant_id}_{name}.nii.gz"))
+        if not mask.IsSameImageGeometryAs(atlas_img):
+            raise ValueError(f"{name} mask and atlas differ in LPS geometry")
+        m_arr = sitk.GetArrayFromImage(mask)
+        iters = (
+            6 if name == "skin_and_subcutis"
+            else 12 if name in ("frontalis", "orbicularis_oculi_l", "orbicularis_oculi_r") else 18
+        )
         mesh, st = reconstruct_tissue_surface_mm(m_arr, spacing, origin, direction, smooth_iters=iters)
         stl_path = mesh_dir / f"{participant_id}_{name}.stl"
         mesh.export(str(stl_path))
@@ -275,7 +482,8 @@ def run_phase3_meshing_and_qa(participant_id: str = "SUB-001") -> dict[str, Any]
     # 3. T18 QA Visual 1: Orthogonal Multi-Tissue Overlays (Axial Orbits, Axial OOR/Mandible, Mid-Sagittal, Coronal)
     t1_vol = sitk.GetArrayFromImage(sitk.ReadImage(str(reg_dir / f"{participant_id}_unified_t1.nii.gz")))
     fl_vol = sitk.GetArrayFromImage(sitk.ReadImage(str(reg_dir / f"{participant_id}_unified_flair.nii.gz")))
-    fused_u8 = np.where(t1_vol > 0, normalize_to_uint8(t1_vol), normalize_to_uint8(fl_vol))
+    t1_support = _t1_slice_support(reg_dir, participant_id, atlas_img)
+    fused_u8 = np.where(t1_support, normalize_to_uint8(t1_vol), normalize_to_uint8(fl_vol))
 
     # Build RGB label palette (index 0 transparent, index 1 skin faint, 2..14 vivid)
     def _hex_rgb(hx: str) -> tuple[float, float, float]:
@@ -284,11 +492,11 @@ def run_phase3_meshing_and_qa(participant_id: str = "SUB-001") -> dict[str, Any]
 
     palette = np.zeros((16, 4), dtype=np.float32)
     for tname, lid in TISSUE_LABEL_IDS.items():
-        r, g, b = _hex_rgb(TISSUE_COLORS_HEX[tname])
+        r, g, b = _hex_rgb(TISSUE_COLORS_2D_HEX[tname])
         alpha = 0.16 if lid == 1 else 0.68
         palette[lid] = (r, g, b, alpha)
 
-    fig, axes = plt.subplots(2, 2, figsize=(14.5, 12.2), facecolor="#0f172a")
+    fig, axes = plt.subplots(2, 2, figsize=(14.5, 12.2), facecolor=_BACKGROUND)
     panels = [
         (fused_u8[114], atlas[114], "Axial Orbital Plane (z=114): Eyeballs, OOC, Temporalis, Skull", 1.0, "upper"),
         (fused_u8[48], atlas[48], "Axial Lower-Face Plane (z=48): OOR, Tongue, Mandible, Masseter", 1.0, "upper"),
@@ -298,93 +506,39 @@ def run_phase3_meshing_and_qa(participant_id: str = "SUB-001") -> dict[str, Any]
     for ax, (bg, lbl, title, asp, orig) in zip(axes.ravel(), panels, strict=True):
         ax.imshow(bg, cmap="gray", aspect=asp, origin=orig)
         ax.imshow(palette[lbl], aspect=asp, origin=orig)
-        ax.set_title(title, color="#f8fafc", fontsize=10, fontweight="bold")
+        ax.set_title(title, color="#334155", fontsize=10, fontweight="bold")
         ax.axis("off")
 
-    legend_handles = [
-        mpatches.Patch(color=TISSUE_COLORS_HEX[k], label=k.replace("_", " ").title())
-        for k in [
-            "skull",
-            "mandible",
-            "eyeball_l",
-            "orbicularis_oris",
-            "orbicularis_oculi_l",
-            "frontalis",
-            "tongue",
-            "masseter_l",
-            "temporalis_l",
-            "skin_and_subcutis",
-        ]
-    ]
-    fig.legend(
-        handles=legend_handles,
-        loc="lower center",
-        ncol=5,
-        frameon=True,
-        facecolor="#1e293b",
-        edgecolor="#475569",
-        labelcolor="#f8fafc",
-        fontsize=9,
-    )
+    _tissue_legend(fig, set(TISSUE_LABEL_IDS), 5, TISSUE_COLORS_2D_HEX)
     fig.suptitle(
-        f"Phase 3 (T12–T15, T18): Participant {participant_id} Multi-Tissue Maya v15 Ground-Truth Atlas (14 Structures)",
-        color="#ffffff",
+        f"Phase 3 (T12-T15, T18): {participant_id} Independent Multi-Tissue MRI Atlas (GRACE + MedSAM2, 14 Structures)",
+        color="#0f172a",
         fontsize=13,
         fontweight="bold",
         y=0.98,
     )
-    fig.tight_layout(rect=(0.0, 0.06, 1.0, 0.95))
+    fig.tight_layout(rect=(0.0, 0.11, 1.0, 0.95))
     fig_ortho = assets_dir / "t18_multitissue_orthogonal_overlays.png"
     fig.savefig(fig_ortho, dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
-    # 4. T18 QA Visual 2: PyVista 3D Multi-Tissue Cutaway Render (Front-Oblique + Side Cutaway — SFU REB safe internal focus)
-    pv.OFF_SCREEN = True
-    pl = pv.Plotter(shape=(1, 2), window_size=[1500, 740], off_screen=True)
-    pl.set_background("#0f172a")  # type: ignore[call-arg]
-
-    # Compute dynamic focal point from the reconstructed head envelope so 3D framing is dead-center
-    if "skin_and_subcutis" in surface_meshes:
-        bnds = surface_meshes["skin_and_subcutis"].bounds
-        fc = 0.5 * (bnds[0] + bnds[1])
-        focal = (float(fc[0]), float(fc[1]) - 15.0, float(fc[2]) + 5.0)
-    else:
-        focal = (0.0, -15.0, 28.0)
-
-    def _add_scene(col: int, cam_offset: tuple[float, float, float], show_skin: bool) -> None:
-        pl.subplot(0, col)
-        for tname, tmesh in surface_meshes.items():
-            pv_m = pv.wrap(tmesh)
-            if tname == "skin_and_subcutis":
-                if not show_skin:
-                    continue
-                pl.add_mesh(pv_m, color=TISSUE_COLORS_HEX[tname], opacity=0.14, smooth_shading=True)
-            else:
-                op = 0.50 if tname == "skull" else 0.95
-                pl.add_mesh(pv_m, color=TISSUE_COLORS_HEX[tname], opacity=op, smooth_shading=True)
-        pl.camera.focal_point = focal
-        pl.camera.position = (focal[0] + cam_offset[0], focal[1] + cam_offset[1], focal[2] + cam_offset[2])
-        pl.camera.up = (0.0, 0.0, 1.0)
-        pl.add_text(
-            "3/4 Anterior-Oblique (Translucent Skin + v15 Muscles & Bones)"
-            if col == 0
-            else "Lateral Internal Cutaway (No Skin: Skull, Mandible, OOR, OOC, Frontalis, Masseter, Temporalis)",
-            font_size=10,
-            color="white",
-        )
-
-    # In LPS coordinates: -Y is anterior (face), +Z is superior, +X is left
-    _add_scene(0, (255.0, -430.0, 60.0), show_skin=True)
-    _add_scene(1, (455.0, -145.0, 40.0), show_skin=False)
+    # 4. T18 internal anatomy and optional matched-view reference comparison.
     fig_3d = assets_dir / "t18_3d_v15_anatomy_cutaway.png"
-    pl.screenshot(str(fig_3d))
-    pl.close()
+    _compose_anatomy(fig_3d, f"{participant_id} · Independent Craniofacial Anatomy from 3T MRI (GRACE + MedSAM2)", [
+        ("A   Skeletal Frame Only", surface_meshes, _BONES),
+        ("B   Anterior Mimetic Layer", surface_meshes, _ANTERIOR),
+        ("C   Lateral Masticatory & Deep Cutaway", surface_meshes, _LATERAL),
+    ])
+    figures = [fig_ortho.name, fig_3d.name]
+    comparison = assets_dir / "t18_mri_vs_v15_reference_qa.png"
+    if _render_v15_comparison(comparison, participant_id, surface_meshes):
+        figures.append(comparison.name)
 
     # 5. T18 QA Visual 3: Bilateral Symmetry, Soft-Tissue Depth & Mesh Volume Conservation
     sym = t12_t15["bilateral_symmetry"]
     depths = t12_t15["soft_tissue_depths_mm"]
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16.5, 5.0), facecolor="#ffffff")
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16.5, 5.0), facecolor=_BACKGROUND)
     pair_keys = list(sym.keys())
     ax1.bar(pair_keys, [sym[k]["asymmetry_pct"] for k in pair_keys], color=["#0f9d58" if sym[k]["asymmetry_pct"] < 15.0 else "#dc2626" for k in pair_keys])
     ax1.axhline(8.0, color="#2563eb", linestyle="--", lw=1.2, label="Eyeball Gate (<8%)")
@@ -445,7 +599,7 @@ def run_phase3_meshing_and_qa(participant_id: str = "SUB-001") -> dict[str, Any]
         },
         "surface_meshes": surface_stats,
         "conformal_tet_mesh": {**tet_stats, "vtu_file": str(vtu_path)},
-        "figures": [fig_ortho.name, fig_3d.name, fig_qa.name],
+        "figures": [*figures, fig_qa.name],
     }
     out_json = p3_dir / "t17_t18_mesh_and_qa_report.json"
     out_json.write_text(json.dumps(qa_summary, indent=2) + "\n", encoding="utf-8")

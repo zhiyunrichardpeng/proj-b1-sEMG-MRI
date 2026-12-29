@@ -94,11 +94,14 @@ def build_phase2_html(participant_id: str = "SUB-001") -> Path:
   th {{ background:#f1f5f9; font-weight:700; }}
   figure {{ margin:16px 0; text-align:center; background:#fafcff; border:1px solid var(--border); border-radius:10px; padding:12px; }}
   figure img {{ max-width:100%; border-radius:8px; border:1px solid var(--border); }}
+  .takeaway {{ border-left:3px solid #2563eb; background:#f8fafc; margin:8px auto 0; max-width:1060px;
+    text-align:left; padding:9px 13px; border-radius:6px; font-size:13px; color:#1e293b; }}
   figcaption {{ font-size:12.5px; color:var(--muted); margin-top:8px; }}
   .badge {{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }}
   .pass {{ background:var(--green-soft); color:#065f46; }}
   .warn {{ background:#fee2e2; color:#991b1b; }}
-  code {{ background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }}
+  code {{ background:#f1f5f9; color:#0f172a; padding:1px 5px; border-radius:4px; font-size:12px; }}
+  header code {{ background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.24); }}
 </style>
 </head>
 <body>
@@ -136,14 +139,20 @@ def build_phase2_html(participant_id: str = "SUB-001") -> Path:
     <figure>
       <img src="assets/phase2/t8_t9_eyeball_ablation_grid.png" alt="Eyeball Ablation Grid" />
       <figcaption><strong>Figure 1 (T8–T9):</strong> Zoomed left-orbit slices (12, 13, 15, 20) comparing Jackie's 1-box raw, 3-box raw, and our upgraded clamped + negative-point MedSAM2 workflow.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> The same slices reveal where prompts let the mask escape the globe.
+        <strong>Conclusion:</strong> Clamping and negative points limit spillover in this orbit.</div>
     </figure>
     <figure>
       <img src="assets/phase2/t8_t9_volume_and_profile.png" alt="Volume Overshoot and Through-Plane Profile" />
       <figcaption><strong>Figure 2 (T8–T9):</strong> Left: 2D MedSAM slice 15 lens artifact. Center: 3D volume convergence into physiological adult range (5.5–7.8 cm³). Right: Through-plane area profile showing elimination of anterior/posterior bleed.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> A plausible total volume can hide errors at the poles.
+        <strong>Conclusion:</strong> The revised mask tapers at the poles and falls within the reference range.</div>
     </figure>
     <figure>
       <img src="assets/phase2/t10_t2_vs_t1_3d_resolution.png" alt="T2W vs 3D T1 MPRAGE Staircase Comparison" />
       <figcaption><strong>Figure 3 (T10):</strong> Sagittal and coronal cross-sections contrasting anisotropic <code>eAX T2W</code> (3.0 mm slice staircase) against near-isotropic <code>3D AX MPRAGE T1</code> (1.0 mm, {t1e['n_active_slices']} smooth slices across globe).</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Sagittal and coronal cuts expose steps between slices.
+        <strong>Conclusion:</strong> The 1 mm T1 series gives a smoother globe outline than the 3 mm T2 series.</div>
     </figure>
   </section>
 
@@ -158,7 +167,9 @@ def build_phase2_html(participant_id: str = "SUB-001") -> Path:
     </table>
     <figure>
       <img src="assets/phase2/t11_multicontrast_registration_qc.png" alt="Multi-Contrast Registration Checkerboards and Unified Grid" />
-      <figcaption><strong>Figure 4 (T11):</strong> Left/Center: Axial orbital checkerboards verifying sub-voxel alignment of T2W and FLAIR 3D to 3D T1. Right: Unified full-head millimeter frame (<code>{tuple(p2_reg['unified_shape_zyx'])}</code>) fusing 3D T1 upper/mid-face (red) with SAG FLAIR 3D lower-face OOR/tongue/mandible coverage (blue).</figcaption>
+      <figcaption><strong>Figure 4 (T11):</strong> Left/Center: Axial orbital checkerboards for visual inspection of alignment of T2W and FLAIR 3D to 3D T1. Right: Unified full-head millimeter frame (<code>{tuple(p2_reg['unified_shape_zyx'])}</code>) fusing 3D T1 upper/mid-face (red) with SAG FLAIR 3D lower-face OOR/tongue/mandible coverage (blue).</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Checkerboard seams reveal local registration errors.
+        <strong>Conclusion:</strong> Orbital landmarks line up visually and FLAIR extends jaw coverage, although local agreement cannot certify the entire grid.</div>
     </figure>
   </section>
 </div>

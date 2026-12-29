@@ -27,8 +27,11 @@
   th { background:#f1f5f9; font-weight:700; }
   figure { margin:16px 0; text-align:center; background:#fafcff; border:1px solid var(--border); border-radius:10px; padding:12px; }
   figure img { max-width:100%; border-radius:8px; border:1px solid var(--border); }
+  .takeaway { border-left:3px solid #2563eb; background:#f8fafc; margin:8px auto 0; max-width:1060px;
+    text-align:left; padding:9px 13px; border-radius:6px; font-size:13px; color:#1e293b; }
   figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; }
-  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+  code { background:#f1f5f9; color:#0f172a; padding:1px 5px; border-radius:4px; font-size:12px; }
+  header code { background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.24); }
 </style>
 </head>
 <body>
@@ -51,17 +54,24 @@
   </div>
 
   <div class="cards">
-    <div class="card"><div class="k">Skull-Anchored ICP (T20)</div><div class="v">3.38 mm</div><div class="s">det(R) = 1.0 · scale = 0.652× · 33 iters</div></div>
-    <div class="card"><div class="k">Structural Alignment (T21)</div><div class="v">4.80 mm ASSD</div><div class="s">Across 10 shared v15↔MRI tissues (mean HD95 = 16.28 mm)</div></div>
-    <div class="card"><div class="k">Soft-Tissue Depth (T21)</div><div class="v">12.85 vs 10.0 mm</div><div class="s">Median skin-to-bone depth: SUB-001 MRI vs. C7 v15</div></div>
-    <div class="card"><div class="k">End-to-End MVP Speed (T24)</div><div class="v">7.44 s</div><div class="s">Single CLI run · MRI + Ziva FEM + Real MaM sEMG</div></div>
+    <div class="card"><div class="k">Skull-Anchored ICP (T20)</div><div class="v">2.52 mm</div><div class="s">det(R) = 1.0 · scale = 0.660× · 35 iters</div></div>
+    <div class="card"><div class="k">Structural Alignment (T21)</div><div class="v">3.78 mm ASSD</div><div class="s">Across 10 shared v15↔MRI tissues (mean HD95 = 11.33 mm)</div></div>
+    <div class="card"><div class="k">Soft-Tissue Depth (T21)</div><div class="v">9.24 vs 10.13 mm</div><div class="s">Median skin-to-bone depth: SUB-001 MRI vs. C7 v15</div></div>
+    <div class="card"><div class="k">End-to-End MVP Speed (T24)</div><div class="v">9.54 s</div><div class="s">Single CLI run · MRI + Ziva FEM + Real MaM sEMG</div></div>
   </div>
 
   <section>
     <h2>1. Skull-Anchored Spatial Registration &amp; Landmark Correspondence (T19–T20)</h2>
+    <p><strong>Independent GRACE + MedSAM2 MRI segmentation.</strong> Copying artist stencils onto
+    SUB-001 and scoring them against the same Maya v15 head created an “inverse crime”
+    that concealed genuine cross-subject anatomy. Phase 3 now excludes all Maya v15 geometry from masks
+    and meshes. Only MRI bone and globe landmarks guide the thin frontalis and OOC sheets.
+    Phase 4 registers the held-out artist model to this independent anatomy.</p>
     <figure>
       <img src="assets/phase4/t20_skull_anchored_registration_qc.png" alt="Skull-Anchored Registration QC" />
-      <figcaption><strong>Figure 1 (T20):</strong> 3D registration overlay of <code>SUB-001</code> MRI skull, mandible, eyeballs, and OOR (blue/cyan) vs. skull-anchored Maya <code>v15</code> Ziva meshes (amber/red). Landmark RMSE improved from 35.02 mm (rigid) to 9.68 mm (similarity) and trimmed bone ICP = 3.38 mm.</figcaption>
+      <figcaption><strong>Figure 1 (T20):</strong> Three-panel comparison of SUB-001 MRI and skull-registered Maya v15 with local error in mm. Landmark RMSE improved from 33.46 mm (rigid) to 6.29 mm (similarity) and trimmed bone ICP = 2.52 mm.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Three side-by-side panels replace overlapping meshes so cross-subject alignment errors can be read in millimeters.
+        <strong>Conclusion:</strong> Panel C shows local residuals after skull fitting. The fit can reduce error on the skull itself.</div>
     </figure>
   </section>
 
@@ -70,18 +80,22 @@
     <figure>
       <img src="assets/phase4/t21_structural_signed_error_heatmap.png" alt="Signed Surface Error Heatmap" />
       <figcaption><strong>Figure 2 (T21):</strong> Left: 3D signed surface-to-surface error heatmap (<code>mm</code>) on registered <code>v15</code> skin vs. <code>SUB-001</code> MRI. Right: Per-tissue ASSD and HD95 across all 10 shared anatomical structures (cross-subject baseline prior to subject-specific warping).</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> The signed error map locates millimeter offsets hidden by overlapping meshes in a cross-subject comparison.
+        <strong>Conclusion:</strong> Panel C and Figure 2 now capture cross-subject anatomical differences without circularity. Segmentation uncertainty and registration error also contribute to the measured distances.</div>
     </figure>
     <table>
       <thead><tr><th>Shared v15 ↔ MRI Tissue</th><th>ASSD (mm)</th><th>HD95 (mm)</th><th>RMSD (mm)</th><th>Mean Signed (mm)</th><th>Centroid Δ (mm)</th></tr></thead>
-      <tbody><tr><td><strong>skull</strong></td><td>5.98 mm</td><td>14.99 mm</td><td>7.47 mm</td><td>+4.13 mm</td><td>13.61 mm</td></tr><tr><td><strong>mandible</strong></td><td>9.58 mm</td><td>29.50 mm</td><td>13.38 mm</td><td>+5.55 mm</td><td>5.96 mm</td></tr><tr><td><strong>eyeball_l</strong></td><td>4.38 mm</td><td>9.81 mm</td><td>5.13 mm</td><td>+2.16 mm</td><td>5.76 mm</td></tr><tr><td><strong>eyeball_r</strong></td><td>4.50 mm</td><td>9.09 mm</td><td>5.17 mm</td><td>+1.36 mm</td><td>4.42 mm</td></tr><tr><td><strong>orbicularis_oris</strong></td><td>3.38 mm</td><td>8.29 mm</td><td>4.18 mm</td><td>+0.47 mm</td><td>8.05 mm</td></tr><tr><td><strong>orbicularis_oculi_l</strong></td><td>4.37 mm</td><td>9.89 mm</td><td>5.08 mm</td><td>+3.11 mm</td><td>5.45 mm</td></tr><tr><td><strong>orbicularis_oculi_r</strong></td><td>4.51 mm</td><td>10.81 mm</td><td>5.30 mm</td><td>+3.36 mm</td><td>6.63 mm</td></tr><tr><td><strong>frontalis</strong></td><td>5.10 mm</td><td>14.24 mm</td><td>6.41 mm</td><td>+1.40 mm</td><td>8.68 mm</td></tr><tr><td><strong>tongue</strong></td><td>13.87 mm</td><td>29.57 mm</td><td>16.51 mm</td><td>+6.04 mm</td><td>14.53 mm</td></tr><tr><td><strong>skin_and_subcutis</strong></td><td>9.00 mm</td><td>26.60 mm</td><td>12.22 mm</td><td>-1.97 mm</td><td>74.12 mm</td></tr></tbody>
+      <tbody><tr><td><strong>skull</strong></td><td>4.60 mm</td><td>11.32 mm</td><td>5.65 mm</td><td>+0.94 mm</td><td>14.20 mm</td></tr><tr><td><strong>mandible</strong></td><td>4.69 mm</td><td>13.35 mm</td><td>6.03 mm</td><td>-0.10 mm</td><td>13.31 mm</td></tr><tr><td><strong>eyeball_l</strong></td><td>3.82 mm</td><td>9.05 mm</td><td>4.54 mm</td><td>+3.66 mm</td><td>6.21 mm</td></tr><tr><td><strong>eyeball_r</strong></td><td>3.20 mm</td><td>5.71 mm</td><td>3.57 mm</td><td>+2.71 mm</td><td>1.87 mm</td></tr><tr><td><strong>orbicularis_oris</strong></td><td>3.75 mm</td><td>8.90 mm</td><td>4.58 mm</td><td>+1.86 mm</td><td>7.92 mm</td></tr><tr><td><strong>orbicularis_oculi_l</strong></td><td>2.91 mm</td><td>7.41 mm</td><td>3.73 mm</td><td>+1.16 mm</td><td>5.52 mm</td></tr><tr><td><strong>orbicularis_oculi_r</strong></td><td>2.58 mm</td><td>7.49 mm</td><td>3.44 mm</td><td>+1.52 mm</td><td>6.30 mm</td></tr><tr><td><strong>frontalis</strong></td><td>2.43 mm</td><td>7.02 mm</td><td>3.29 mm</td><td>+0.55 mm</td><td>4.61 mm</td></tr><tr><td><strong>tongue</strong></td><td>9.05 mm</td><td>21.10 mm</td><td>10.82 mm</td><td>+2.92 mm</td><td>6.15 mm</td></tr><tr><td><strong>skin_and_subcutis</strong></td><td>7.49 mm</td><td>21.90 mm</td><td>10.51 mm</td><td>-2.06 mm</td><td>77.35 mm</td></tr></tbody>
     </table>
   </section>
 
   <section>
-    <h2>3. Pillars II &amp; III — Kinematics, Neo-Hookean Strain Energy &amp; Live sEMG Alignment (T22–T24)</h2>
+    <h2>3. Pillars II &amp; III — Kinematics, Neo-Hookean Strain Energy &amp; Cross-cohort sEMG Comparison (T22–T24)</h2>
     <figure>
       <img src="assets/phase4/t22_t24_kinematics_energy_semg_mvp.png" alt="MVP Kinematics Energy and sEMG Dashboard" />
       <figcaption><strong>Figure 3 (T22–T24):</strong> Peak 3D excursions, Neo-Hookean membrane strain energy (<code>mJ</code>) across 5 core Ziva VFX 2.2 sequences, and real 20-subject MaM sEMG recruitment alignment evaluated via geodesic Fridlund sensors.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> Comparing excursion, energy and recruitment tests whether the same regions respond across modalities.
+        <strong>Conclusion:</strong> The unpaired MaM and Ziva data support regional comparisons only, without identifying an individual activation response.</div>
     </figure>
     <table>
       <thead><tr><th>Ziva Sequence</th><th>Frames</th><th>OOR Peak</th><th>Skin Peak</th><th>Nonlinear vs. Linear Path</th><th>OOR Energy</th><th>Skin Energy</th></tr></thead>
@@ -91,6 +105,46 @@
       <thead><tr><th>Ziva FEM vs. MaM sEMG Pairing</th><th>Shared Muscles</th><th>Spearman ρ (p-value)</th><th>Agonist Recall</th><th>Missing Agonists</th></tr></thead>
       <tbody><tr><td><code>AU12_vs_Smile-Closed</code></td><td>11</td><td><strong>-0.141</strong> (p=0.679)</td><td>83.3%</td><td><code>Masseter</code></td></tr><tr><td><code>happy_compound_vs_happy</code></td><td>11</td><td><strong>-0.282</strong> (p=0.400)</td><td>75.0%</td><td><code>Levator Labii Superioris, Masseter</code></td></tr><tr><td><code>AU22_vs_Lip-Pucker</code></td><td>11</td><td><strong>-0.009</strong> (p=0.979)</td><td>100.0%</td><td><code>None</code></td></tr></tbody>
     </table>
+  </section>
+  
+  <section>
+    <h2>Teammate sEMG Findings &amp; Simulation Audit Highlights (Oleh, Nikolay &amp; Richard)</h2>
+    <h3>Question A — Do simulated muscles switch on in human order? (Nikolay’s audit)</h3>
+    <p><strong>No.</strong> Median onset in 2048 Hz Mimetic 2015 smiles followed
+    Zygomaticus → Orbicularis Oculi (+35 ms, p = 0.012) → Orbicularis Oris (+188 ms, p = 0.001).
+    Both delays are relative to Zygomaticus (Kendall’s W = 0.75).</p>
+    <p><code>a3-stochastic-V1</code> applies constant <code>activation = 0.8</code> simultaneously.
+    The model lips reached 50% excursion at 20% smile progress versus 40–45% in MaM (20 participants).
+    This displacement comparison measures motion timing separately from electrical onset.</p>
+    <h3>Question B — Can a single electrode spot bias the comparison? (Richard’s question)</h3>
+    <p><strong>Frontalis — no bias detected in this test.</strong> All 49/49 (100%) shifted placements agreed on the flat forehead.
+    <strong>OOR and OOC — yes.</strong> These ring muscles have steep strain gradients.
+    Nikolay’s flat XY shifts (<code>dz = 0</code>) left gaps up to 2.88 mm at the lips and 3.30 mm around the eyes.</p>
+    <p>Geodesic projection onto the 3D surface reduced the measured gaps to &lt; 0.001 mm.
+    Regional fiber strain still varied with location. At OOR_r its standard deviation was 0.93% versus 0.80% for the flat chord.</p>
+    <h3>Question C — How stable are the a3-stochastic-V1 paths?</h3>
+    <p>The wasted-motion ratio ranged from <strong>2.62×–3.08×</strong> against an ideal 1.0×.
+    <a href="../docs/issues/a3-stochastic-v1-solver-jitter.md">Track the solver jitter engineering handoff →</a></p>
+    <p>Sources include the <a href="qa_notes.html">Discord Q&amp;A</a> and <a href="semg_audit_report.html">T5 audit</a>.</p>
+  </section>
+  <section>
+    <h2>3D Fridlund Virtual Electrode Placement Map</h2>
+    
+    <figure>
+      <img src="assets/semg_audit/t5_fridlund_virtual_electrodes_3d.png" alt="Bilateral lip, eye and medial forehead electrodes and 5 mm shift sensitivity" />
+      <figcaption><strong>Fridlund map.</strong> Oleh and Richard’s Fridlund pairs on the v15 face and the 5 mm shift test on happy_compound.</figcaption>
+      <div class="takeaway"><strong>Why we show this:</strong> A flat shift can lift a probe away from curved skin.
+        <strong>Conclusion:</strong> Projection restored contact at all six tested sites, but regional strain variability did not consistently decrease.</div>
+    </figure>
+    <p>Source mesh <code>jack01_MODEL|skin_cloth</code>, rest coordinates in mm (XYZ, −X participant left, +Y up, −Z forward).
+    Each source unit equals 10.0 / 15.8 mm. The map shows medial frontalis pairs.</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Site</th><th>Channel</th><th>Landmark</th><th>Contact 1 → 2 (mm)</th></tr></thead>
+      <tbody><tr><th scope='row'>Lips L</th><td>Orbicularis Oris_l</td><td>Lower lip, just below and medial to the mouth corner</td><td><code>(-21.72, -67.23, +0.35) → (-14.29, -67.59, -5.87)</code></td></tr><tr><th scope='row'>Lips R</th><td>Orbicularis Oris_r</td><td>Lower lip, just below and medial to the mouth corner</td><td><code>(+17.02, -67.61, -2.22) → (+9.20, -67.73, -7.93)</code></td></tr><tr><th scope='row'>Eye L</th><td>Orbicularis Oculi_l</td><td>Inferolateral orbital rim, angled down and inward</td><td><code>(-48.07, +10.24, +14.43) → (-40.08, +7.13, +9.11)</code></td></tr><tr><th scope='row'>Eye R</th><td>Orbicularis Oculi_r</td><td>Inferolateral orbital rim, angled down and inward</td><td><code>(+45.93, +10.12, +14.62) → (+38.86, +5.10, +9.68)</code></td></tr><tr><th scope='row'>Frontalis L</th><td>Medialer Frontalis_l</td><td>Above the medial brow, toward the hairline</td><td><code>(-9.55, +52.46, -8.91) → (-11.45, +61.65, -5.05)</code></td></tr><tr><th scope='row'>Frontalis R</th><td>Medialer Frontalis_r</td><td>Above the medial brow, toward the hairline</td><td><code>(+6.00, +51.78, -9.26) → (+7.94, +61.04, -5.61)</code></td></tr></tbody>
+    </table></div>
+    <p><strong>Discord correspondence checks.</strong> Verify that <code>OOR_r</code> follows the right lower lip around the curved mouth corner.
+    Check the lateral brow separately from the medial pair because curvature changes the local fiber direction under a shifted probe.
+    In MaM the left lateral frontalis channel tracked jaw opening most strongly (r = 0.388), which alone cannot prove a channel swap.</p>
   </section>
 </div>
 </body>

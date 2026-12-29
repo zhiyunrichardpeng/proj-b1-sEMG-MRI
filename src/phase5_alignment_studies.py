@@ -268,7 +268,7 @@ def run_phase5_studies(participant_id: str = "SUB-001") -> dict[str, Any]:
     ax3.bar(a3_keys, [a3_runs[k]["wasted_motion_ratio"] for k in a3_keys], color="#dc2626", width=0.5, label="a3-stochastic-V1 LBS Path / Net")
     ax3.axhline(1.0, color="#0f9d58", ls="--", lw=1.5, label="Direct Minimum-Path Ideal (1.0×)")
     ax3.set_ylabel("Cumulative Path / Net Displacement Ratio")
-    ax3.set_title("a3-stochastic-V1 Solver Jitter Audit (Q7)")
+    ax3.set_title("a3-stochastic-V1 Solver Path Jitter Audit")
     ax3.legend(fontsize=8)
     ax3.grid(axis="y", alpha=0.3)
 
@@ -301,7 +301,7 @@ def run_phase5_studies(participant_id: str = "SUB-001") -> dict[str, Any]:
         ax2.scatter([], [], color=col, label=sq_k)
     ax2.set_xlabel("Human MaM sEMG Normalized Activation a(t) (n=20, 0=Rest, 1≈Max)")
     ax2.set_ylabel("Ziva VFX 2.2 Regional Displacement at Fridlund Site (mm)")
-    ax2.set_title("Dimensionless sEMG ↔ Ziva Mechanics Scaling (Answering Q2)")
+    ax2.set_title("Normalized sEMG vs. Ziva Regional Displacement")
     ax2.legend(fontsize=8)
     ax2.grid(alpha=0.3)
 
@@ -335,7 +335,7 @@ def run_phase5_studies(participant_id: str = "SUB-001") -> dict[str, Any]:
     ax2.set_xticklabels([c.replace("Orbicularis ", "Orb. ").replace("Medialer ", "Med. ") for c in uq_sites], rotation=22, ha="right", fontsize=8.5)
     ax2.set_ylim(0.0, max(f_gaps) * 1.24)
     ax2.set_ylabel("Max Electrode-to-Skin Detachment Gap (mm)")
-    ax2.set_title("Geodesic 5 mm Perturbation UQ vs. Flat XY Shift Bug (Q5 Fix)")
+    ax2.set_title("Geodesic 5 mm Electrode Shift vs. Flat XY Detachment")
     ax2.legend(fontsize=8)
     ax2.grid(axis="y", alpha=0.3)
 

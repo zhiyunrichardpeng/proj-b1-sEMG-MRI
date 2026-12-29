@@ -20,12 +20,18 @@ OPEN_DYNAMIC_MRI_CATALOG: list[dict[str, Any]] = [
     {
         "id": "usc_75speaker_rtmri",
         "name": "USC 75-Speaker Speech Production Real-Time MRI Dataset",
-        "citation": "Lim et al. (2021), Scientific Data 8:265, DOI: 10.1038/s41597-021-00976-x",
+        "citation": "Lim et al. (2021), Scientific Data 8:187, DOI: 10.1038/s41597-021-00976-x",
         "url": "https://figshare.com/articles/dataset/A_multispeaker_dataset_of_raw_and_reconstructed_speech_production_real-time_MRI_video_and_3D_volumetric_images/13725546",
         "modality": "2D mid-sagittal rtMRI (83.28 fps, 2.4x2.4 mm) + 3D static vocal-tract MRI",
         "anatomy_overlap_v15": ["orbicularis_oris", "tongue", "mandible", "lips", "velum"],
         "c7_sequence_overlap": ["phoneme_AA", "phoneme_EH", "phoneme_N", "AU25", "AU22"],
         "license": "CC BY 4.0 (Open Access)",
+        "when_used": "Phase 5 T25–T26 and T29, before T36",
+        "how_used": (
+            "Segment mid-sagittal frames and track lip (OOR proxy), tongue and mandible motion with DIR. "
+            "Normalize time and displacement for comparison with matching C7 Ziva FEM phonemes."
+        ),
+        "for_what": "Test whether C7 reproduces speech motion timing and range across speakers.",
         "phase5_role": "Primary open-access dynamic soft-tissue & OOR/tongue/jaw kinematics benchmark",
     },
     {
@@ -33,10 +39,16 @@ OPEN_DYNAMIC_MRI_CATALOG: list[dict[str, Any]] = [
         "name": "USC-TIMIT Real-Time MRI & EMA Database",
         "citation": "Narayanan et al. (2014), JASA 136(3):1307-1311",
         "url": "https://sail.usc.edu/span/usc-timit/",
-        "modality": "2D sagittal rtMRI (23.18 fps) + synchronized EMA articulatory sensors",
+        "modality": "2D sagittal rtMRI (23.18 fps) + separate-session EMA articulatory sensors (4 speakers)",
         "anatomy_overlap_v15": ["orbicularis_oris", "tongue", "mandible"],
         "c7_sequence_overlap": ["phoneme_AA", "phoneme_EH", "phoneme_N"],
         "license": "Academic Research Agreement",
+        "when_used": "Phase 5 T26 and T29, before T36",
+        "how_used": (
+            "Align matching utterances by phoneme and compare DIR lip and tongue trajectories "
+            "with time-normalized EMA sensor traces."
+        ),
+        "for_what": "Flag possible tracking errors using an independent measure of articulator motion.",
         "phase5_role": "Secondary cross-modality kinematic reference",
     },
     {
@@ -44,10 +56,16 @@ OPEN_DYNAMIC_MRI_CATALOG: list[dict[str, Any]] = [
         "name": "High-Resolution Multi-Subject 3T Structural Head T1w/T2w Reference (IXI / OpenNeuro)",
         "citation": "IXI Dataset (Imperial College London / Guy's / Hammersmith Hospitals, CC BY-SA 3.0)",
         "url": "https://brain-development.org/ixi-dataset/",
-        "modality": "3D T1w MPRAGE + T2w (~1.0 mm isotropic)",
+        "modality": "3D T1w MPRAGE + T2w (~1.0 mm isotropic, mixed 1.5T/3T scanners)",
         "anatomy_overlap_v15": ["skull", "mandible", "eyeball_l", "eyeball_r", "skin_and_subcutis", "frontalis"],
         "c7_sequence_overlap": ["neutral_static_structural"],
         "license": "CC BY-SA 3.0 (Open Access)",
+        "when_used": "Phase 3 T16 and Phase 6 T32–T34",
+        "how_used": (
+            "Run automated segmentation on 5–10 T1w/T2w subjects. Review visible tissue boundaries "
+            "and compare volume distributions across subjects."
+        ),
+        "for_what": "Check whether segmentation generalizes beyond SUB-001 and identify anatomy-specific failures.",
         "phase5_role": "Multi-subject static anatomical generalization & cross-subject structural bounds",
     },
 ]

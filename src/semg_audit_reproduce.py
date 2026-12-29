@@ -538,7 +538,7 @@ def run_electrode_callout_and_geodesic_audit(assets_dir: Path) -> dict[str, Any]
     ax1.set_ylim(-165, 145)
     ax1.set_xlabel("Mediolateral X (mm, Subject Left = -X, Subject Right = +X)")
     ax1.set_ylabel("Superior–Inferior Y (mm, Maya Y-up)")
-    ax1.set_title("Q1 Callout: All 22 Fridlund Virtual Electrodes on v15 Face\n(Lips L/R, Eye L/R & Frontalis Highlighted)")
+    ax1.set_title("All 22 Fridlund Virtual Electrodes on v15 Face\n(Lips L/R, Eye L/R & Frontalis Highlighted)")
     ax1.grid(alpha=0.25)
 
     # Right panel: Flat XY (dz=0) vs Geodesic 3D Surface Detachment Gap (mm) — clean, zero label clipping!
@@ -559,7 +559,7 @@ def run_electrode_callout_and_geodesic_audit(assets_dir: Path) -> dict[str, Any]
     ax2.legend(fontsize=8.5, loc="upper left")
     ax2.grid(axis="y", alpha=0.3)
 
-    fig.suptitle("T5 Audit (D): Fridlund Virtual Electrodes (Q1) & Geodesic Stabilization Fix (Q5)", fontsize=12.5, fontweight="bold")
+    fig.suptitle("T5 Audit (D): Fridlund Virtual Electrode Locations & 3D Geodesic Stabilization", fontsize=12.5, fontweight="bold")
     fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.93))
     fig_path = assets_dir / "t5_fridlund_virtual_electrodes_3d.png"
     fig.savefig(fig_path, dpi=150)
