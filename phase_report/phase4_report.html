@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Phase 4 Visual &amp; Anti-Hallucination Report (T19–T24, MVP v0.1) — Project B1</title>
+<style>
+  :root { --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#475569; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  .wrap { max-width:1260px; margin:0 auto; padding:28px 22px 64px; }
+  header { background:linear-gradient(135deg,#0f172a 0%,#0369a1 55%,#1d4ed8 100%); color:#fff; border-radius:16px; padding:28px 32px; margin-bottom:22px; }
+  header h1 { margin:6px 0 8px; font-size:26px; }
+  header p { margin:0; color:#e0f2fe; max-width:940px; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .pill { background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); border-radius:999px; padding:4px 12px; font-size:12.5px; color:#fff; text-decoration:none; }
+  .ethics { background:#fff7ed; border:1px solid #fdba74; border-left:5px solid #c2410c; border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13.5px; color:#7c2d12; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:22px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+  .card .k { font-size:11.5px; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .card .v { font-size:21px; font-weight:800; margin:4px 0; }
+  .card .s { font-size:12.5px; color:var(--muted); }
+  section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin-bottom:22px; }
+  h2 { margin:0 0 12px; font-size:19px; border-bottom:2px solid var(--border); padding-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:700; }
+  figure { margin:16px 0; text-align:center; background:#fafcff; border:1px solid var(--border); border-radius:10px; padding:12px; }
+  figure img { max-width:100%; border-radius:8px; border:1px solid var(--border); }
+  figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; }
+  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;opacity:0.85;">Project B1 · Phase 4 Completion &amp; MVP v0.1 Cutoff (T19–T24)</div>
+    <h1>Skull-Anchored MRI Registration, Geodesic Fridlund Sensors &amp; Automated Three-Pillar Validation Pipeline</h1>
+    <p>Unified end-to-end MVP v0.1 CLI aligning lab Maya <code>v15</code> / Ziva VFX 2.2 (<code>C7_RenderBench</code>) meshes to SFU REB anonymized <code>SUB-001</code> 14-tissue MRI in physical <code>mm</code>, evaluating Structural Integrity (T21), Kinematics (T22), Neo-Hookean Strain Energy (T23), and live 20-subject MaM sEMG alignment.</p>
+    <div class="pills">
+      <a class="pill" href="phase3_report.html">← Phase 3</a>
+      <a class="pill" href="semg_audit_report.html">T5 sEMG Audit</a>
+      <a class="pill" href="phase5_report.html">Phase 5 Report →</a>
+      <a class="pill" href="../project_plan.html">Master Plan (T1–T40)</a>
+      <span class="pill">MVP v0.1 Status: 24 / 24 Tasks Verified</span>
+    </div>
+  </header>
+
+  <div class="ethics">
+    <strong>SFU REB / TCPS 2 &amp; MaM License Ethics &amp; Non-Re-Identification Notice (ADR-0003):</strong> SFU REB Ethics &amp; Privacy Notice: All human participant imaging data in this project is strictly private, de-identified, and referenced solely by anonymized participant numbers (e.g., SUB-001). Raw DICOM/NIfTI volumes are not distributed in this repository. Users of any open-source code, derived metrics, anonymized masks, or visualizations MUST NOT attempt to reconstruct, match, or recover the identity of any research participant.
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Skull-Anchored ICP (T20)</div><div class="v">3.38 mm</div><div class="s">det(R) = 1.0 · scale = 0.652× · 33 iters</div></div>
+    <div class="card"><div class="k">Structural Alignment (T21)</div><div class="v">4.80 mm ASSD</div><div class="s">Across 10 shared v15↔MRI tissues (mean HD95 = 16.28 mm)</div></div>
+    <div class="card"><div class="k">Soft-Tissue Depth (T21)</div><div class="v">12.85 vs 10.0 mm</div><div class="s">Median skin-to-bone depth: SUB-001 MRI vs. C7 v15</div></div>
+    <div class="card"><div class="k">End-to-End MVP Speed (T24)</div><div class="v">7.44 s</div><div class="s">Single CLI run · MRI + Ziva FEM + Real MaM sEMG</div></div>
+  </div>
+
+  <section>
+    <h2>1. Skull-Anchored Spatial Registration &amp; Landmark Correspondence (T19–T20)</h2>
+    <figure>
+      <img src="assets/phase4/t20_skull_anchored_registration_qc.png" alt="Skull-Anchored Registration QC" />
+      <figcaption><strong>Figure 1 (T20):</strong> 3D registration overlay of <code>SUB-001</code> MRI skull, mandible, eyeballs, and OOR (blue/cyan) vs. skull-anchored Maya <code>v15</code> Ziva meshes (amber/red). Landmark RMSE improved from 35.02 mm (rigid) to 9.68 mm (similarity) and trimmed bone ICP = 3.38 mm.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>2. Pillar I — Structural Integrity &amp; Signed Surface Error Map (T21)</h2>
+    <figure>
+      <img src="assets/phase4/t21_structural_signed_error_heatmap.png" alt="Signed Surface Error Heatmap" />
+      <figcaption><strong>Figure 2 (T21):</strong> Left: 3D signed surface-to-surface error heatmap (<code>mm</code>) on registered <code>v15</code> skin vs. <code>SUB-001</code> MRI. Right: Per-tissue ASSD and HD95 across all 10 shared anatomical structures (cross-subject baseline prior to subject-specific warping).</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Shared v15 ↔ MRI Tissue</th><th>ASSD (mm)</th><th>HD95 (mm)</th><th>RMSD (mm)</th><th>Mean Signed (mm)</th><th>Centroid Δ (mm)</th></tr></thead>
+      <tbody><tr><td><strong>skull</strong></td><td>5.98 mm</td><td>14.99 mm</td><td>7.47 mm</td><td>+4.13 mm</td><td>13.61 mm</td></tr><tr><td><strong>mandible</strong></td><td>9.58 mm</td><td>29.50 mm</td><td>13.38 mm</td><td>+5.55 mm</td><td>5.96 mm</td></tr><tr><td><strong>eyeball_l</strong></td><td>4.38 mm</td><td>9.81 mm</td><td>5.13 mm</td><td>+2.16 mm</td><td>5.76 mm</td></tr><tr><td><strong>eyeball_r</strong></td><td>4.50 mm</td><td>9.09 mm</td><td>5.17 mm</td><td>+1.36 mm</td><td>4.42 mm</td></tr><tr><td><strong>orbicularis_oris</strong></td><td>3.38 mm</td><td>8.29 mm</td><td>4.18 mm</td><td>+0.47 mm</td><td>8.05 mm</td></tr><tr><td><strong>orbicularis_oculi_l</strong></td><td>4.37 mm</td><td>9.89 mm</td><td>5.08 mm</td><td>+3.11 mm</td><td>5.45 mm</td></tr><tr><td><strong>orbicularis_oculi_r</strong></td><td>4.51 mm</td><td>10.81 mm</td><td>5.30 mm</td><td>+3.36 mm</td><td>6.63 mm</td></tr><tr><td><strong>frontalis</strong></td><td>5.10 mm</td><td>14.24 mm</td><td>6.41 mm</td><td>+1.40 mm</td><td>8.68 mm</td></tr><tr><td><strong>tongue</strong></td><td>13.87 mm</td><td>29.57 mm</td><td>16.51 mm</td><td>+6.04 mm</td><td>14.53 mm</td></tr><tr><td><strong>skin_and_subcutis</strong></td><td>9.00 mm</td><td>26.60 mm</td><td>12.22 mm</td><td>-1.97 mm</td><td>74.12 mm</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Pillars II &amp; III — Kinematics, Neo-Hookean Strain Energy &amp; Live sEMG Alignment (T22–T24)</h2>
+    <figure>
+      <img src="assets/phase4/t22_t24_kinematics_energy_semg_mvp.png" alt="MVP Kinematics Energy and sEMG Dashboard" />
+      <figcaption><strong>Figure 3 (T22–T24):</strong> Peak 3D excursions, Neo-Hookean membrane strain energy (<code>mJ</code>) across 5 core Ziva VFX 2.2 sequences, and real 20-subject MaM sEMG recruitment alignment evaluated via geodesic Fridlund sensors.</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Ziva Sequence</th><th>Frames</th><th>OOR Peak</th><th>Skin Peak</th><th>Nonlinear vs. Linear Path</th><th>OOR Energy</th><th>Skin Energy</th></tr></thead>
+      <tbody><tr><td><code>AU12</code></td><td>23</td><td>8.99 mm</td><td>5.34 mm</td><td>0.433 mm (r=0.999)</td><td>149.76 mJ</td><td>3.87 mJ</td></tr><tr><td><code>AU22</code></td><td>23</td><td>8.29 mm</td><td>9.11 mm</td><td>0.436 mm (r=0.999)</td><td>95.18 mJ</td><td>10.94 mJ</td></tr><tr><td><code>AU25</code></td><td>23</td><td>3.26 mm</td><td>2.49 mm</td><td>0.158 mm (r=0.999)</td><td>11.39 mJ</td><td>1.55 mJ</td></tr><tr><td><code>happy_compound</code></td><td>23</td><td>6.75 mm</td><td>4.01 mm</td><td>0.341 mm (r=0.999)</td><td>64.36 mJ</td><td>3.18 mJ</td></tr><tr><td><code>phoneme_AA</code></td><td>23</td><td>16.97 mm</td><td>24.62 mm</td><td>0.455 mm (r=0.994)</td><td>119.66 mJ</td><td>193.66 mJ</td></tr></tbody>
+    </table>
+    <table style="margin-top:16px">
+      <thead><tr><th>Ziva FEM vs. MaM sEMG Pairing</th><th>Shared Muscles</th><th>Spearman ρ (p-value)</th><th>Agonist Recall</th><th>Missing Agonists</th></tr></thead>
+      <tbody><tr><td><code>AU12_vs_Smile-Closed</code></td><td>11</td><td><strong>-0.141</strong> (p=0.679)</td><td>83.3%</td><td><code>Masseter</code></td></tr><tr><td><code>happy_compound_vs_happy</code></td><td>11</td><td><strong>-0.282</strong> (p=0.400)</td><td>75.0%</td><td><code>Levator Labii Superioris, Masseter</code></td></tr><tr><td><code>AU22_vs_Lip-Pucker</code></td><td>11</td><td><strong>-0.009</strong> (p=0.979)</td><td>100.0%</td><td><code>None</code></td></tr></tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>

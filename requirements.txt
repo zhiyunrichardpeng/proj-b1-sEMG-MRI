@@ -11,3 +11,4 @@ trimesh>=4.0
 pyvista>=0.43
 pandas>=2.1
 huggingface_hub>=0.23
+mat-io>=0.2

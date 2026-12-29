@@ -448,22 +448,22 @@
 <div class="container">
   <header>
     <div class="eyebrow">Project B1 · Tier-3 Biological Validation &amp; Benchmarks · Implementation &amp; Verification Roadmap</div>
-    <h1>Validating Physically Based Facial Animation via Biological Ground Truth (MRI Road + sEMG Placeholder)</h1>
+    <h1>Validating Physically Based Facial Animation via Biological Ground Truth (Dual-Modality MRI + sEMG)</h1>
     <p class="subtitle">
-      Granular 40-task engineering plan (<strong>T1–T40</strong>, <strong>Phases 1–7</strong>) mirroring <code>tooth_aligner</code> and governed by <code>ai-engineering-workflow-guide.md</code>—connecting SFU REB anonymized multi-contrast Head MRI (MedSAM / MedSAM2), Maya 2023 <code>v15</code> + Ziva VFX 2.2 (<code>C7_RenderBench_v1_Shared</code>) simulation outputs, automated structural/kinematic/energy error metrics, SOTA head-to-head benchmarks (Physics, Kinematics, Learning), formal academic report, reproducible in-vivo protocol, and interactive 3D validation demo.
+      Granular 40-task engineering plan (<strong>T1–T40</strong>, <strong>Phases 1–7</strong>) mirroring <code>tooth_aligner</code> and governed by <code>ai-engineering-workflow-guide.md</code>—unifying SFU REB anonymized multi-contrast Head MRI (MedSAM / MedSAM2, 14-tissue <code>SUB-001</code> atlas), real multi-cohort facial sEMG ground truth (<strong>MaM</strong> 20p + <strong>Mimetic 2015</strong> 15p @ 2048 Hz + <strong>MEFaM1</strong> 25p, incorporating &amp; upgrading Oleh/Nikolay's <code>b1-emg-analysis</code>), Maya 2023 <code>v15</code> + Ziva VFX 2.2 (<code>C7_RenderBench_v1_Shared</code>) &amp; <code>a3-stochastic-V1</code> outputs, automated structural/kinematic/energy/sEMG error metrics, SOTA head-to-head benchmarks (Physics, Kinematics, Learning incl. EIFER/SMIRK/EMOCAv2), SCAI/SFU REB in-vivo protocol, academic report, and interactive 3D validation demo.
     </p>
     <div class="header-meta">
       <span class="meta-pill">Repo: zhiyunrichardpeng/proj-b1-sEMG-MRI</span>
-      <span class="meta-pill">MRI Data: SUB-001 (3D T1 MPRAGE 160 + eAX T2W 52)</span>
-      <span class="meta-pill">Lab Sim: Ziva VFX 2.2 (C7_RenderBench) + Maya 2023 v15</span>
-      <span class="meta-pill">Priority Tissues: OOR, OOC, Frontalis, Skull, Mandible, Eyeballs</span>
-      <span class="meta-pill">sEMG: Schema-Locked Placeholder (ADR-0004)</span>
-      <span class="meta-pill">MVP v0.1 Cutoff: T1–T24</span>
+      <span class="meta-pill">MRI Data: SUB-001 (3D T1 MPRAGE + eAX T2W + SAG FLAIR 3D)</span>
+      <span class="meta-pill">sEMG Data: MaM (20p, 22-ch) + Mimetic 2015 (15p, 2048 Hz) + MEFaM1 (25p)</span>
+      <span class="meta-pill">Lab Sim: Ziva VFX 2.2 (C7_RenderBench) + Maya v15 + a3-stochastic-V1</span>
+      <span class="meta-pill">Priority Tissues: OOR, OOC, Frontalis, Skull, Mandible + Missing Agonists Audit</span>
+      <span class="meta-pill">MVP v0.1 Cutoff: T1–T24 (MRI + sEMG)</span>
     </div>
   </header>
 
   <div class="ethics-banner">
-    <strong>SFU REB Ethics &amp; Privacy Governance (ADR-0003):</strong> All human MRI data is strictly private, de-identified (<code>SDY00000</code>–<code>SDY00002</code> clinical Documents excluded), and referenced solely by anonymized participant numbers (e.g., <code>SUB-001</code>). Raw medical files are gitignored and blocked by <code>scripts/ratchet.py</code>. Any open-source release includes a binding <strong>Non-Re-Identification Notice</strong> prohibiting attempts to recover participant identity.
+    <strong>SFU REB &amp; MaM License Governance (ADR-0003):</strong> All human MRI data is strictly private, SFU REB / Kuali-governed, de-identified (<code>SDY00000</code>–<code>SDY00002</code> excluded), and referenced solely by anonymized participant numbers (<code>SUB-001</code>). The <strong>MaM_Public</strong> sEMG/video dataset is governed by <code>MaM_License.pdf</code> &amp; <code>consent.csv</code> (no redistribution; imagery published ONLY for participants marked <code>Yes</code>; no re-identification or dataset linking). Raw medical/sEMG binaries are gitignored and blocked by <code>scripts/ratchet.py</code>.
   </div>
 
   <section class="stats-grid" id="statsGrid"></section>
@@ -483,13 +483,14 @@
         </div>
       </div>
       <div class="q-item">
-        <strong>2. Automated Python Error-Metric Pipeline (MVP v0.1 + sEMG Hook)</strong>
-        Skull-anchored registration of Ziva v15 / Maya 2023 assets against MRI with structural, landmark kinematic, energy &amp; sEMG placeholder hooks.
+        <strong>2. Automated Python Error-Metric Pipeline (MVP v0.1: MRI + Real sEMG)</strong>
+        Skull-anchored MRI registration + real Fridlund virtual-electrode sEMG alignment (MaM 20p + Mimetic 2048 Hz + MEFaM1 25p), structural, kinematic, energy &amp; timing metrics.
         <div class="q-links">
           <button class="dep-chip" onclick="focusTask('T5')">T5</button>
           <button class="dep-chip" onclick="focusTask('T20')">T20</button>
           <button class="dep-chip" onclick="focusTask('T21')">T21</button>
           <button class="dep-chip" onclick="focusTask('T22')">T22</button>
+          <button class="dep-chip" onclick="focusTask('T23')">T23</button>
           <button class="dep-chip" onclick="focusTask('T24')">T24</button>
         </div>
       </div>
@@ -568,20 +569,20 @@
   <main id="taskContainer"></main>
 
   <footer>
-    <span><strong>Project B1 (MRI + sEMG Placeholder)</strong> — Collaborative Task &amp; Verification Plan (T1–T40). Status, owners, and notes auto-save in local browser storage.</span>
-    <span>SFU REB / TCPS 2 Compliant · Export JSON to sync progress across teammates.</span>
+    <span><strong>Project B1 (Dual-Modality MRI + sEMG)</strong> — Collaborative Task &amp; Verification Plan (T1–T40). Status, owners, and notes auto-save in local browser storage.</span>
+    <span>SFU REB / TCPS 2 &amp; MaM License Compliant · Export JSON to sync progress across teammates.</span>
   </footer>
 </div>
 
 <script>
 const PHASES = [
-  { id: 1, name: "Phase 1: Engineering Gates, SFU REB MRI Audit & Maya/C7 Setup", goal: "Install T0–T5 gates, RTX 5080 MedSAM2 stack, Maya 2023 MCP bridge, de-identify SUB-001 MRI, inventory C7_RenderBench, and lock sEMG placeholder.", color: "#2563eb", soft: "#e8f0fe" },
+  { id: 1, name: "Phase 1: Engineering Gates, SFU REB MRI + sEMG Audit & Maya/C7 Setup", goal: "Install T0–T5 gates, RTX 5080 MedSAM2 stack, Maya 2023 MCP bridge, de-identify SUB-001 MRI, inventory C7_RenderBench, and replace sEMG placeholder with real MaM/Mimetic/MEFaM1 cohorts + Oleh/Nikolay audit.", color: "#2563eb", soft: "#e8f0fe" },
   { id: 2, name: "Phase 2: Reproducing & Upgrading Jackie's MedSAM / MedSAM2 Baseline", goal: "Refactor notebooks to CLI, fix eyeball volume overshoot & slice bleed, compare T2 vs. 3D T1 MPRAGE, and co-register multi-contrast volumes.", color: "#1d4ed8", soft: "#dbeafe" },
-  { id: 3, name: "Phase 3: Multi-Tissue 3D Ground Truth (v15 Priority Tissues) & Meshing", goal: "Segment OOR, OOC, frontalis, skull, mandible, skin/fat, eyeballs, teeth, tongue & extended muscles; benchmark SOTA seg; build conformal meshes.", color: "#0284c7", soft: "#e0f2fe" },
-  { id: 4, name: "Phase 4: Registration, Landmarks & Automated Error-Metric Pipeline (MVP v0.1)", goal: "Align Ziva v15 / Maya assets to SUB-001 MRI in mm, implement Structural, Kinematic & Energy metrics + sEMG hook, and reach MVP v0.1.", color: "#0369a1", soft: "#e0f2fe" },
-  { id: 5, name: "Phase 5: Dynamic Soft-Tissue Motion & Quantitative Alignment Studies", goal: "Ingest open dynamic facial MRI + C7 Ziva trajectories, extract biological DIR motion fields, and execute all 3 quantitative alignment studies + UQ.", color: "#7c3aed", soft: "#f3e8ff" },
-  { id: 6, name: "Phase 6: Head-to-Head SOTA Benchmarks & T3 Scientific Blind Audit", goal: "Benchmark Ziva v15 FEM against Physics, Kinematics (FACS/FLAME/ICT/Animatomy) & Learning (Yang INR/C7 Surrogates) baselines + T3 blind audit.", color: "#9333ea", soft: "#faf5ff" },
-  { id: 7, name: "Phase 7: In-Vivo Protocol, Academic Report, Interactive Demo & Release", goal: "Deliver SFU REB in-vivo MRI (+ sEMG) protocol, formal academic validation report, interactive 3D validation demo, SIGGRAPH video & handover.", color: "#0d9488", soft: "#ccfbf1" }
+  { id: 3, name: "Phase 3: Multi-Tissue 3D Ground Truth (v15 Priority Tissues) & Meshing", goal: "Segment OOR, OOC, frontalis, skull, mandible, skin/fat, eyeballs, tongue & extended muscles; benchmark SOTA seg; build conformal meshes.", color: "#0284c7", soft: "#e0f2fe" },
+  { id: 4, name: "Phase 4: Registration, Landmarks, Virtual Electrodes & Error Pipeline (MVP v0.1)", goal: "Align Ziva v15 / Maya assets to SUB-001 MRI in mm, fix geodesic Fridlund virtual electrodes + regional fiber-strain, integrate real MaM/Mimetic/MEFaM1 sEMG metrics, and reach MVP v0.1.", color: "#0369a1", soft: "#e0f2fe" },
+  { id: 5, name: "Phase 5: Dynamic Soft-Tissue Motion, sEMG Timing & Quantitative Alignment Studies", goal: "Ingest open dynamic facial MRI + C7 Ziva FEM & a3-stochastic-V1 trajectories, run MRI DIR motion + 60-subject sEMG recruitment/timing/energy studies + geodesic placement UQ.", color: "#7c3aed", soft: "#f3e8ff" },
+  { id: 6, name: "Phase 6: Head-to-Head SOTA Benchmarks & T3 Scientific Blind Audit", goal: "Benchmark Ziva v15 FEM against Physics, Kinematics (FACS/FLAME/ICT/Animatomy) & Learning (EIFER CVPR'25, SMIRK, EMOCAv2, DECA, Yang INR, C7 Surrogates) + T3 blind audit.", color: "#9333ea", soft: "#faf5ff" },
+  { id: 7, name: "Phase 7: SCAI In-Vivo Protocol, Academic Report, Interactive Demo & Release", goal: "Deliver SCAI/SFU REB in-vivo MRI + sequential-expression sEMG protocol, formal academic validation report, interactive 3D MRI+sEMG validation demo, SIGGRAPH video & release.", color: "#0d9488", soft: "#ccfbf1" }
 ];
 
 const TASKS = [
@@ -615,11 +616,11 @@ const TASKS = [
     verify: "Inspector prints exact mm bounds/spacing for all MRI series and Maya/C7 tissues, renders anonymized orthogonal MRI contact sheets, and writes `phase1_report.html`."
   },
   {
-    id: "T5", phase: 1, track: "mvp", effort: "3h",
-    title: "Scout open dynamic facial MRI + lock sEMG Placeholder Interface (ADR-0004)",
-    desc: "Identify and verify fetch script for open-access dynamic/real-time facial MRI (e.g., USC Speech rtMRI / open multi-pose head MRI) and lock `src/semg_placeholder.py` schema for teammate drop-in.",
+    id: "T5", phase: 1, track: "mvp", effort: "8h",
+    title: "Real sEMG Cohorts Ingestion (MaM 20p + Mimetic 15p + MEFaM1 25p) & Teammate Audit [Catch-Up]",
+    desc: "Replace `semg_placeholder.py` with production sEMG loaders for NFS `biological-ground-truth` (`MaM_Public` 20p/2,692 clips, `Mimetic 2015` 15p @ 2048 Hz, `MEFaM1` 25p raw 8-ch), audit & reproduce Oleh/Nikolay's `b1-emg-analysis` (Mimetic onset order, MaM 20p recruitment matrix, `fair_compare`), settle the MaM `Lateraler Frontalis`/`Levator Labii` & `Oculi/Oris` channel-swap anomalies via 22x52 MediaPipe correlation, and enforce `MaM_License.pdf` + `consent.csv` governance.",
     deps: ["T1"],
-    verify: "`tests/test_semg_placeholder.py` passes; `evaluate_semg_alignment()` returns honest `placeholder_pending_teammate` status; dynamic MRI manifest verified."
+    verify: "All 3 sEMG cohorts load cleanly with `sync_grade <= 1` and empty-CSV guards; Mimetic onset order (`zygomaticus -> oculi +35 ms -> oris +188 ms`, W=0.75) & MaM recruitment matrix reproduced; MediaPipe correlation definitively settles channel-swap question; sEMG audit addendum added to `phase1_report.html` / `semg_audit_report.html`."
   },
   {
     id: "T6", phase: 1, track: "mvp", effort: "3h",
@@ -719,11 +720,11 @@ const TASKS = [
 
   // Phase 4
   {
-    id: "T19", phase: 4, track: "mvp", effort: "5h",
-    title: "3D Craniofacial Landmark Extractor (Farkas + Maya v15 Landmark Bridge)",
-    desc: "Extract canonical 3D craniofacial landmarks (nasion, pronasale, subnasale, bilateral canthi, cheilion, pogonion, zygion, gonion) on SUB-001 MRI and map directly to `v15_rest_landmarks.json` (`oor`, `ooc_l`, `ooc_r`, `frontalis`, `jaw01_rot`).",
-    deps: ["T13", "T14", "T17"],
-    verify: "Landmark extraction repeatability `< 1.0 mm` under noise perturbation; 1-to-1 correspondence JSON links MRI landmarks to C7/v15 `landmarks` `(300, 3)`."
+    id: "T19", phase: 4, track: "mvp", effort: "6h",
+    title: "3D Craniofacial Landmarks (Farkas + v15 Bridge) & Geodesic Fridlund Virtual Electrodes",
+    desc: "Extract canonical 3D landmarks on SUB-001 MRI mapped to `v15_rest_landmarks.json` AND port Oleh/Richard's 22-channel Fridlund `electrodes.json` onto Maya `v15` / `v68 v13.8` skin & muscles with **true surface-geodesic 5 mm perturbation** (fixing Nikolay's flat `dz=0` shift bug) plus regional muscle-belly fiber-direction sensors.",
+    deps: ["T5", "T13", "T14", "T17"],
+    verify: "Landmark repeatability `< 1.0 mm`; all 22 Fridlund electrode pairs project cleanly onto curved skin/muscle surfaces (`>= 100` vertices per patch, eliminating the 36-vertex OOC_r instability)."
   },
   {
     id: "T20", phase: 4, track: "mvp", effort: "7h",
@@ -747,18 +748,18 @@ const TASKS = [
     verify: "Unit tests confirm exact recovery on synthetic sinusoidal/AU12 trajectories and clean regional breakdown (OOR, OOC, frontalis, jaw, cheek)."
   },
   {
-    id: "T23", phase: 4, track: "mvp", effort: "5h",
-    title: "Automated Error Metrics III — Energy Dynamics & sEMG Alignment Hook",
-    desc: "Implement Neo-Hookean/Ogden internal strain-energy density proxy from 3D deformation gradients, kinetic/potential energy curves, bone-penetration penalty, and wire `src/semg_placeholder.py` hook.",
-    deps: ["T6", "T21", "T22", "T5"],
-    verify: "Strain energy is strictly zero at rest (`F = I`), strictly positive under deformation, detects inverted elements, and preserves honest `placeholder_pending_teammate` sEMG output."
+    id: "T23", phase: 4, track: "mvp", effort: "7h",
+    title: "Automated Error Metrics III — Energy Dynamics & Real sEMG Biomechanical Alignment",
+    desc: "Implement Neo-Hookean/Ogden strain-energy density & `det(F)` distortion PLUS full production `src/semg_metrics.py` (replacing placeholder): (1) 22-ch recruitment agreement (Spearman rho, agonist recall, missing-agonist audit), (2) regional fiber-tangential strain & Hill-type excitation-contraction mapping (solving pure-chord eccentric stretch ambiguity on OOR/OOC), (3) Hodges-Bui onset order (Kendall's W/tau on Mimetic 2048 Hz) & 0->1 progress curve RMSE against human leave-one-out noise ceiling (MaM 20p).",
+    deps: ["T5", "T6", "T19", "T21", "T22"],
+    verify: "Strain energy is zero at rest (`F=I`) & positive under deformation; `test_semg_metrics.py` verifies synthetic burst onsets, geodesic virtual-electrode fiber shortening, Hill activation correlation, and real MaM/Mimetic scores."
   },
   {
     id: "T24", phase: 4, track: "mvp", effort: "5h",
-    title: "MVP v0.1 Checkpoint: End-to-End Automated MRI Validation CLI Pipeline",
-    desc: "Integrate anonymized MRI ground truth + C7_RenderBench/Maya v15 adapter -> skull-anchored registration -> all 3 metric pillars -> JSON/CSV bundle + PyVista 3D signed-error heatmap renders.",
+    title: "MVP v0.1 Checkpoint: End-to-End Automated MRI + sEMG Validation CLI Pipeline",
+    desc: "Integrate anonymized SUB-001 MRI + MaM/Mimetic/MEFaM1 sEMG + C7_RenderBench Ziva FEM & `a3-stochastic-V1` adapters -> skull-anchored registration & geodesic Fridlund sensors -> all 3 metric pillars + sEMG alignment -> JSON/CSV bundle + PyVista 3D error heatmaps.",
     deps: ["T18", "T21", "T22", "T23"],
-    verify: "Single CLI command runs end-to-end with zero manual intervention, passes `scripts/verify.py`, and generates `phase4_report.html`."
+    verify: "Single CLI command runs end-to-end across MRI and sEMG with zero manual intervention, passes `scripts/verify.py`, and generates `phase4_report.html`."
   },
 
   // Phase 5
@@ -778,10 +779,10 @@ const TASKS = [
   },
   {
     id: "T27", phase: 5, track: "core", effort: "6h",
-    title: "C7_RenderBench Ziva VFX 2.2 & Maya 2023 v15 Trajectory Adapter (`src/sim_adapter.py`)",
-    desc: "Build production loader for all `C7_RenderBench_v1_Shared` Tier-A/B Ziva FEM sequences (`AU12`, `AU12L`, `AU22`, `AU25`, `happy_compound`, `head_shake`, `phoneme_AA/EH/N`) plus Maya 2023 MCP read-only mesh exporter for `neutral 260825 v15`.",
+    title: "Ziva VFX 2.2 (C7_RenderBench), Maya v15 & a3-stochastic-V1 Trajectory Adapter",
+    desc: "Build unified loader for all `C7_RenderBench_v1_Shared` Tier-A/B Ziva FEM sequences (real FEM physics across 44 tissues), Maya 2023 MCP `neutral 260825 v15` (`zFiber` directions), AND `a3-stochastic-V1` LBS solver runs (`hpy`, `au6`, `au12`, quantifying 2.6–3.1x path jitter vs. target sculpt).",
     deps: ["T2", "T20", "T24"],
-    verify: "All 9 Tier-A + 3 Tier-B sequences load in verified `mm`, `jaw_matrix` orthogonality verified, and Maya v15 priority muscle list cross-checked against `static_muscles.npz`."
+    verify: "All 9 Tier-A + 3 Tier-B Ziva FEM sequences and `a3-stochastic-V1` LBS checkpoints load in verified `mm`; isolates LBS target-sculpt errors from Ziva FEM elastic deformation and solver-path jitter."
   },
   {
     id: "T28", phase: 5, track: "core", effort: "6h",
@@ -791,34 +792,34 @@ const TASKS = [
     verify: "Publication-grade structural error tables, per-tissue Dice/HD95/ASSD, soft-tissue depth error map, and regional bias breakdown exported."
   },
   {
-    id: "T29", phase: 5, track: "core", effort: "7h",
-    title: "Quantitative Alignment Study 2: Dynamic Landmark Kinematics & Volumetric Motion",
-    desc: "Compare C7 Ziva VFX 2.2 trajectories (`AU12`, `AU22`, `AU25`, `phoneme_AA/EH/N`) against biological DIR motion fields & dynamic facial MRI kinematics (OOR lip funneling/pulling, jaw hinge, tongue/cheek motion).",
-    deps: ["T22", "T26", "T27"],
-    verify: "Trajectory RMSE, DTW alignment, regional kinematic decomposition (OOR/OOC/frontalis/jaw), and internal vs. surface motion accuracy plotted."
+    id: "T29", phase: 5, track: "core", effort: "8h",
+    title: "Quantitative Alignment Study 2: Dynamic Kinematics (MRI DIR + 60-Subject sEMG Timing)",
+    desc: "Compare C7 Ziva VFX 2.2 FEM & `a3-stochastic-V1` trajectories against: (a) biological MRI DIR soft-tissue motion fields, (b) Mimetic 2015 raw 2048 Hz onset sequence (`zygomaticus -> oculi -> oris`), (c) MaM 20p expression-progress curves & 22-ch recruitment matrix across 8 FACS tasks, and (d) MEFaM1 25p lower-face muscles (Zygomaticus, DAO, Mentalis, Masseter, Buccinator, Risorius).",
+    deps: ["T22", "T23", "T26", "T27"],
+    verify: "Full MRI kinematic RMSE + sEMG onset Kendall's W/tau + MaM curve RMSE vs. leave-one-out human ceiling + explicit target-pose vs. solver-path error decomposition exported."
   },
   {
-    id: "T30", phase: 5, track: "core", effort: "5h",
-    title: "Quantitative Alignment Study 3: Energy Dynamics & Physiological Plausibility",
-    desc: "Evaluate Neo-Hookean strain-energy curves, volume conservation (`det(F)` drift), bone-skin clearance, and physiological strain bounds across Ziva expressions, reserving synchronized panel for sEMG onset timing.",
+    id: "T30", phase: 5, track: "core", effort: "6h",
+    title: "Quantitative Alignment Study 3: Energy Dynamics, Hill EMG-to-Strain Law & Plausibility",
+    desc: "Evaluate Neo-Hookean strain-energy curves, `det(F)` volume preservation, bone-skin clearance, AND test dimensionless EMG-to-mechanical-work / Hill-model active-stress scaling laws (answering Richard's Q2: normalized sEMG `a(t)` vs. regional fiber work & energy density, rather than raw uV vs. mm).",
     deps: ["T23", "T26", "T29"],
-    verify: "Energy & `det(F)` plots verify physical stability across all C7 sequences; sEMG timing slot cleanly renders placeholder banner (no fake data)."
+    verify: "Energy & `det(F)` plots + normalized sEMG-vs-strain-energy regression (`R^2`, Spearman rho, per-muscle calibration curves) verified across all C7/MaM paired expressions."
   },
   {
-    id: "T31", phase: 5, track: "core", effort: "5h",
-    title: "Uncertainty Quantification, Noise & Anisotropic Slice-Thickness Sensitivity",
-    desc: "Propagate MRI segmentation boundary uncertainty (`±0.5–1.5 mm`), landmark placement jitter, and `1 mm` vs. `3 mm` slice thickness via Monte Carlo sampling to place 95% confidence intervals on all metrics.",
+    id: "T31", phase: 5, track: "core", effort: "6h",
+    title: "Uncertainty Quantification: MRI Noise, Slice Thickness & Geodesic Electrode-Shift Stability",
+    desc: "Propagate MRI segmentation uncertainty (`±0.5–1.5 mm`), 1 mm vs. 3 mm slice thickness, AND **geodesic surface-projected 5 mm Fridlund electrode perturbations** + regional muscle-belly averaging (resolving Nikolay's OOR/OOC instability) via Monte Carlo sampling for 95% CIs.",
     deps: ["T28", "T29", "T30"],
-    verify: "Bootstrap / Monte Carlo 95% CIs attached to every headline metric; `phase5_report.html` generated with error bars and sensitivity curves."
+    verify: "Bootstrap/MC 95% CIs attached to all MRI & sEMG headline metrics; proves regional fiber-strain integration stabilizes OOR/OOC verdicts compared to single-spot chord shortening; `phase5_report.html` generated."
   },
 
   // Phase 6
   {
     id: "T32", phase: 6, track: "core", effort: "8h",
-    title: "Build Standardized SOTA Facial Benchmark Harness (Physics / Kinematics / Learning)",
-    desc: "Implement fair unified evaluation harness comparing: (1) Lab Ziva VFX 2.2 FEM (`v15`), (2) Classic Physics literature bounds (Sifakis 2005, Cong 2015, Phace 2017), (3) Kinematics (Linear FACS/C7 LBS, FLAME 2017, ICT FaceKit, Animatomy), and (4) Learning (Yang INR/GPFM, C7 Transformer VAE & FEM Residual Surrogate).",
-    deps: ["T24", "T27"],
-    verify: "All executable baselines evaluated on identical anatomical frames & metrics in `mm`; literature-only baselines clearly tagged as published reference bounds (zero hallucination)."
+    title: "Build Standardized SOTA Facial Benchmark Harness (Physics / Kinematics / Learning + MaM 3DMMs)",
+    desc: "Evaluate on identical anatomical frames & metrics: (1) Lab Ziva VFX 2.2 FEM (`v15`) & `a3-stochastic-V1` LBS, (2) Classic Physics literature bounds (Sifakis 2005, Cong 2015, Phace 2017), (3) Kinematics (C7 LBS, FLAME 2017, ICT FaceKit, Animatomy), and (4) Learning — leveraging **real MaM `video_noelec_params/` fits across 2,681 clips** (**EIFER CVPR'25 EMG-informed**, **SMIRK**, **EMOCAv2**, **DECA**, **Deep3DFace**) + C7 Transformer VAE & FEM Residual Surrogate + Yang INR/GPFM.",
+    deps: ["T5", "T24", "T27"],
+    verify: "Executable baselines evaluated on identical mm/FACS/sEMG metrics; MaM EIFER/SMIRK/EMOCAv2/DECA directly compared against Ziva v15 on synchronized sEMG clips; literature-only baselines explicitly tagged."
   },
   {
     id: "T33", phase: 6, track: "core", effort: "6h",
@@ -829,10 +830,10 @@ const TASKS = [
   },
   {
     id: "T34", phase: 6, track: "core", effort: "5h",
-    title: "Anatomical Failure-Mode & Residual Diagnostics for Simulation Team",
-    desc: "Rank anatomical divergence hotspots (e.g., OOR lip rolling, OOC orbital sliding, nasolabial fold, mandible-masseter coupling, teeth alignment) and produce actionable biomechanical calibration recommendations.",
+    title: "Anatomical & Neuromuscular Failure-Mode Diagnostics for Simulation Team",
+    desc: "Rank combined MRI + sEMG divergence hotspots: (1) Missing driven agonists (Zygomaticus 100%, DAO 88–98%, Corrugator 98–100%, Mentalis 92–100%, Masseter 85%), (2) Sculpted target errors (AU7=AU6 copy, AU6_12_25 lip/eye stretch), (3) Solver path jitter (2.6–3.1x wasted motion, early OOR rise, constant activation=0.8), and (4) MRI anatomical offsets (OOR lip rolling, mandible-masseter coupling).",
     deps: ["T33"],
-    verify: "Automated hotspot ranking JSON + regional cutaway figures pinpoint top-5 error regions with concrete physical hypotheses."
+    verify: "Automated hotspot ranking JSON + regional cutaway figures pinpoint top-5 anatomical & neuromuscular error sources with concrete Ziva/solver remediation steps."
   },
   {
     id: "T35", phase: 6, track: "core", effort: "5h",
@@ -845,24 +846,24 @@ const TASKS = [
   // Phase 7
   {
     id: "T36", phase: 7, track: "val", effort: "7h",
-    title: "Author Reproducible SFU REB In-Vivo MRI (+ sEMG Placeholder) Protocol",
-    desc: "Write `docs/invivo_validation_protocol.md` & `phase_report/invivo_protocol.html`: 3T scanner sequences (`0.8 mm` isotropic 3D T1-MPRAGE, T2-SPACE, dynamic 2D/3D cine bSSFP), FACS expression battery (`AU12`, `AU22`, `AU25`, `AU1/2` frontalis, `AU6/43` OOC), MR-safe fiducials, head stabilization, trigger/sync spec for future MR-compatible sEMG, SFU REB ethics/anonymization SOP, and QC gates.",
+    title: "Author Reproducible SFU SCAI / REB In-Vivo MRI + Sequential-Expression sEMG Protocol",
+    desc: "Write `docs/invivo_validation_protocol.md` & `phase_report/invivo_protocol.html` aligned with SFU SCAI Study Initiation & Kuali REB (supervisor PI): 3T isotropic 0.8 mm T1-MPRAGE + T2-SPACE + dynamic cine bSSFP, FACS battery (`AU1/2`, `AU4`, `AU6`, `AU12`, `AU18/22`, `AU25`, `AU6+12+25`), **multi-expression sequential transitions (solving MaM's single-task gap to validate 10–14% co-expression overlap)**, Fridlund 22-ch + MVC calibration SOP, MR-safe fiducials, and non-re-identification consent terms.",
     deps: ["T4", "T10", "T31", "T5"],
-    verify: "Protocol checklist covers scanner parameters, participant safety, SFU REB de-identification & non-re-identification consent terms, FACS cue timing, and sEMG hardware sync interface."
+    verify: "Protocol checklist covers SCAI/Kuali REB governance, scanner parameters, MVC-calibrated 2048 Hz sEMG + sequential-transition tasks, and MaM/SFU ethics compliance."
   },
   {
     id: "T37", phase: 7, track: "val", effort: "8h",
-    title: "Compile Formal Academic Validation Report (Publication-Ready)",
-    desc: "Produce `docs/academic_validation_report.md` and `phase_report/academic_validation_report.html` (+ LaTeX-ready tables/figures): Abstract, Related Work (SOTA taxonomy), MRI Ground-Truth Pipeline, Quantitative Alignment Results, SOTA Benchmarks, Uncertainty & Failure Modes, SFU REB Ethics Statement, and sEMG Integration Roadmap.",
+    title: "Compile Formal Academic Validation Report (Publication-Ready MRI + sEMG)",
+    desc: "Produce `docs/academic_validation_report.md` and `phase_report/academic_validation_report.html` (+ LaTeX-ready tables/figures): Abstract, Related Work (SOTA taxonomy), MRI 14-Tissue Pipeline, Dual-Modality sEMG Validation (MaM 20p + Mimetic 15p + MEFaM1 25p), Quantitative Alignment Studies (Structural, Kinematic/Timing, Energy/Hill), SOTA Benchmarks (incl. EIFER/SMIRK/EMOCAv2), Uncertainty & Failure Modes, and SFU REB + MaM Ethics Statement.",
     deps: ["T33", "T35", "T36"],
-    verify: "Every numerical claim traces programmatically to verified Phase 1–6 JSON outputs (anti-hallucination test passes); all figures high-DPI & anonymized."
+    verify: "Every numerical claim traces programmatically to verified Phase 1–6 JSON outputs (anti-hallucination test passes); all figures high-DPI & ethics/consent-compliant."
   },
   {
     id: "T38", phase: 7, track: "val", effort: "8h",
-    title: "Build Interactive 3D Biological Validation Demo App (`src/phase7_demo_app.py`)",
-    desc: "Create interactive PyVista/Web workbench: orthogonal MRI slice browser, 3D v15 tissue transparency toggles (OOR, OOC, frontalis, skull, mandible, eyeballs), simulation-vs-MRI signed error heatmap, expression scrubber (`AU12`/`AU22`/`AU25`/`phoneme_AA`), SOTA baseline switcher, and sEMG placeholder panel.",
+    title: "Build Interactive 3D MRI + sEMG Validation Demo App (`src/phase7_demo_app.py`)",
+    desc: "Create interactive PyVista/Web workbench: orthogonal MRI slice browser, 3D v15 tissue transparency toggles, 22 clickable Fridlund virtual electrodes with live MaM/Mimetic sEMG vs. Ziva fiber-strain overlays, expression scrubber (`AU12`/`AU22`/`AU25`/`AU6_12_25`/`phoneme_AA`), and SOTA baseline switcher.",
     deps: ["T24", "T29", "T33"],
-    verify: "Launches cleanly via single CLI command (`--smoke` passes headless in CI), smoothly scrubs expressions, respects SFU REB visual anonymization, and renders all panels error-free."
+    verify: "Launches cleanly via single CLI command (`--smoke` passes headless in CI), smoothly scrubs expressions + sEMG overlays, and respects SFU REB + MaM `consent.csv` policy."
   },
   {
     id: "T39", phase: 7, track: "val", effort: "6h",
@@ -880,13 +881,13 @@ const TASKS = [
   }
 ];
 
-const STORAGE_KEY = "proj_b1_mri_plan_v1";
+const STORAGE_KEY = "proj_b1_mri_semg_plan_v2";
 const DEFAULT_TASK_STATE = {
   T1: { status: "done", owner: "Richard", note: "Repo scaffold, T0-T5 gates, SFU REB ADRs, Maya 2023 MCP bridge, project_plan.html & GitHub push verified" },
   T2: { status: "done", owner: "Richard", note: "PyTorch 2.11+cu128 on RTX 5080 (63.8 slices/s MedSAM2), MedSAM/MedSAM2 checkpoints & Maya 2023 MCP (71 tools) verified" },
   T3: { status: "done", owner: "Richard", note: "Exported 16 SFU REB anonymized SUB-001 NIfTIs; excluded SDY00000-00002 Documents; 0 PHI verified" },
   T4: { status: "done", owner: "Richard", note: "Audited 16 MRI series (found 3D T1 + SAG FLAIR 3D complementary FOV), Maya v15 (190 meshes, 41 zTissues, cm) & C7 Tier-A/B" },
-  T5: { status: "done", owner: "Richard", note: "Cataloged 3 open dynamic/structural MRI cohorts (USC 75-Speaker rtMRI 83.28 fps) & verified sEMG placeholder contract" },
+  T5: { status: "done", owner: "Richard / Oleh / Nikolay", note: "Replaced placeholder with MaM (20p/2,692 clips), Mimetic 2015 (12p, 2048 Hz, W=0.75, +35/+188 ms) & MEFaM1 (25 unique .txt subj); proved MaM Lateraler Frontalis <-> Levator Labii swap; built semg_audit_report.html & qa_notes.html" },
   T6: { status: "done", owner: "Richard", note: "Locked cited craniofacial biomechanics YAML (13 v15 tissues, 11 SOTA baselines) & built self-contained phase1_report.html" },
   T7: { status: "done", owner: "Richard", note: "Refactored Jackie MedSAM/MedSAM2 notebooks to affine-preserving CLI modules (src/medsam_segment.py, src/medsam2_segment.py)" },
   T8: { status: "done", owner: "Richard", note: "Reproduced Jackie 1-box (12.90 cm3, 1840px slice-12 leak) & 3-box (13.80 cm3, 47 holes) + diagnosed reverse-pass overwrite bug" },
@@ -899,7 +900,20 @@ const DEFAULT_TASK_STATE = {
   T15: { status: "done", owner: "Richard", note: "14 non-overlapping Maya v15 tissues: OOR (17.7), OOC L/R (8.9/8.1, 9.4%), Frontalis (15.9), Tongue (69.2), Masseter (12.7%), Temporalis (13.2%)" },
   T16: { status: "done", owner: "Richard", note: "5-organ SOTA benchmark: Upgraded MedSAM2 (Dice 0.900, HD95 2.60 mm, 6.8s) vs 2D MedSAM (0.826, 17.2s), Raw MedSAM2 (0.660), Otsu (0.379)" },
   T17: { status: "done", owner: "Richard", note: "14/14 watertight physical-mm STL meshes (0 degenerate faces) + 763,995-tet conformal multi-material VTU (100% det(J)>0, 0.0% vol err)" },
-  T18: { status: "done", owner: "Richard", note: "Automated QA gate PASSED (5/5 gates green) + visual audit of orthogonal overlays, 3D cutaways & phase3_report.html" }
+  T18: { status: "done", owner: "Richard", note: "Automated QA gate PASSED (5/5 gates green) + visual audit of orthogonal overlays, 3D cutaways & phase3_report.html" },
+  T19: { status: "done", owner: "Richard", note: "Extracted 13 canonical 3D MRI<->v15 landmarks & mapped 22 Fridlund electrodes onto Maya Y-up v15 skin with 0.000 mm geodesic shifts" },
+  T20: { status: "done", owner: "Richard", note: "Skull-anchored Umeyama + trimmed ICP (det(R)=1.0, scale=0.6525, trimmed bone RMSE=3.38 mm); synthetic recovery <0.1 deg / <0.05 mm verified" },
+  T21: { status: "done", owner: "Richard", note: "Pillar I structural error suite across 10 shared v15<->SUB-001 MRI tissues (median ASSD=4.80 mm) + 3D signed skin error heatmap" },
+  T22: { status: "done", owner: "Richard", note: "Pillar II kinematic suite (3D RMSE, ML/AP/SI, Procrustes, EPE, cosine, Pearson-r, DTW) evaluated on C7 Ziva VFX 2.2 sequences" },
+  T23: { status: "done", owner: "Richard", note: "Pillar III compressible Neo-Hookean strain energy (0 at rest, catches inversion) + live MaM 20p geodesic sEMG alignment" },
+  T24: { status: "done", owner: "Richard", note: "MVP v0.1 dual-modality MRI+sEMG CLI (7.44s end-to-end), phase4_report.html & full unit test coverage" },
+  T25: { status: "done", owner: "Richard", note: "1.5 mm isotropic lower-face dynamic MRI preprocessing + biomechanical AU12/AU25 pose benchmarks on SUB-001" },
+  T26: { status: "done", owner: "Richard", note: "SimpleITK Diffeomorphic Demons DIR: AU12 Dice 0.956, ICE=0.152 mm (<1 mm), EPE=0.28 mm, 100.0% det(F)>0" },
+  T27: { status: "done", owner: "Richard", note: "Unified adapter loading all 9 Tier-A Ziva VFX 2.2 sequences (mm, jaw orth err <1e-5) + C7 LBS/FEM baselines + a3-stochastic-V1 runs" },
+  T28: { status: "done", owner: "Richard", note: "Study 1 regional structural integrity breakdown (Upper Face, Lower Face, Anterior Skin Envelope)" },
+  T29: { status: "done", owner: "Richard", note: "Study 2 dynamic kinematics (9 Ziva seqs, LBS 1.72 mm vs FEM surrogate 0.25 mm, a3 2.6-3.1x jitter) + 60-subj sEMG timing" },
+  T30: { status: "done", owner: "Richard", note: "Study 3 monotonic Neo-Hookean energy curves (12.9-313.3 mJ) + Hill EMG<->Ziva scaling law (Pearson r=+0.66, 27 pairs)" },
+  T31: { status: "done", owner: "Richard", note: "Nested Bootstrap x MC 95% CIs (0-1.5 mm MRI jitter) + geodesic vs flat XY 5 mm shift UQ (eliminating 2.4-4.1 mm detachment) + phase5_report.html" }
 };
 let userState = JSON.parse(JSON.stringify(DEFAULT_TASK_STATE));
 let selectedTaskId = null;

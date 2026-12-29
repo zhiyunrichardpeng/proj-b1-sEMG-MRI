@@ -7,7 +7,7 @@
 > - **Engineering Governance:** [`AGENTS.md`](AGENTS.md) · [`CODING_STANDARDS.md`](CODING_STANDARDS.md) · [`docs/INDEX.md`](docs/INDEX.md)
 > - **Domain Glossary (EN ↔ 中文):** [`docs/glossary.md`](docs/glossary.md)
 > - **Architecture & Ethics Decisions:** [`docs/adr/`](docs/adr/) (`ADR-0001` Units/Coords · `ADR-0002` Workflow Gates · `ADR-0003` SFU REB Privacy · `ADR-0004` sEMG Placeholder · `ADR-0005` SOTA & Maya v15 Tissues)
-> - **Phase Reports (generated across Phases 1–7):** [`phase_report/phase1_report.html`](phase_report/phase1_report.html) (`T1`–`T6`) · [`phase_report/phase2_report.html`](phase_report/phase2_report.html) (`T7`–`T11`) · [`phase_report/phase3_report.html`](phase_report/phase3_report.html) (`T12`–`T18`) · [`phase_report/README.md`](phase_report/README.md)
+> - **Phase Reports & Q&A Notes:** [`phase_report/phase1_report.html`](phase_report/phase1_report.html) (`T1`–`T6`) · [`phase_report/semg_audit_report.html`](phase_report/semg_audit_report.html) (`T5` sEMG Audit) · [`phase_report/qa_notes.html`](phase_report/qa_notes.html) (Discord Q&A Recap) · [`phase_report/phase2_report.html`](phase_report/phase2_report.html) (`T7`–`T11`) · [`phase_report/phase3_report.html`](phase_report/phase3_report.html) (`T12`–`T18`) · [`phase_report/phase4_report.html`](phase_report/phase4_report.html) (`T19`–`T24`, MVP v0.1) · [`phase_report/phase5_report.html`](phase_report/phase5_report.html) (`T25`–`T31`) · [`phase_report/README.md`](phase_report/README.md)
 
 ---
 
@@ -28,8 +28,8 @@ This project quantitatively evaluates our lab's physically based volumetric faci
 2. **Landmark Kinematics & Soft-Tissue Motion** (3D RMSE, AP/ML/SI error, Procrustes residual, dense DIR displacement fields)
 3. **Energy Dynamics & Biomechanical Consistency** (Neo-Hookean/Ogden strain energy proxy, tissue sliding/penetration, physiological bounds)
 
-- **Active Focus:** **MRI Biological Validation Road** (building on Jackie's MedSAM / MedSAM2 baseline in `JYpenpenguin/MRI-Segmentation`, expanding to multi-contrast `3D AX MPRAGE T1` + `eAX T2W` co-registration and full Maya `v15` priority tissue segmentation).
-- **sEMG Track (Placeholder — `ADR-0004`):** Cleanly decoupled behind [`src/semg_placeholder.py`](src/semg_placeholder.py) awaiting teammate upload so MRI milestones (`T1`–`T40`) proceed without blocking.
+- **Active Focus:** **Dual-Modality MRI + sEMG Biological Validation** (combining `3D AX MPRAGE T1` + `eAX T2W` + `SAG FLAIR 3D` 14-tissue atlas with **60-subject sEMG ground truth**: `MaM_Public` 20p + `Mimetic 2015` 15p @ 2048 Hz + `MEFaM1` 25p @ 1000 Hz, upgrading Oleh & Nikolay's `eugene-lab-fall26/b1-emg-analysis`!).
+- **sEMG Module (`ADR-0004` Upgraded):** Live loaders & geodesic biomechanical metrics reside in [`src/semg_datasets.py`](src/semg_datasets.py) and [`src/semg_metrics.py`](src/semg_metrics.py); [`src/semg_placeholder.py`](src/semg_placeholder.py) is retained as a backward-compatible shim.
 
 ---
 
@@ -78,11 +78,17 @@ pip install -r requirements.txt -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m src.phase2_eyeball_and_contrast
 .\.venv\Scripts\python.exe -m src.build_phase2_report
 
-# Reproduce Phase 3 (T12–T18): 14-tissue Maya v15 atlas, SOTA seg benchmark, conformal meshes & QA report
-.\.venv\Scripts\python.exe -m src.phase3_multitissue_segment
-.\.venv\Scripts\python.exe -m src.phase3_sota_seg_benchmark
-.\.venv\Scripts\python.exe -m src.phase3_mesh_and_qa
-.\.venv\Scripts\python.exe -m src.build_phase3_report
+# Reproduce T5 sEMG Catch-Up Audit (MaM 20p + Mimetic 2015 2048 Hz + MEFaM1 25p + Geodesic Fix)
+.\.venv\Scripts\python.exe -m src.semg_audit_reproduce
+.\.venv\Scripts\python.exe -m src.build_semg_audit_report
+
+# Reproduce Phase 4 (T19–T24, MVP v0.1): Skull-anchored registration, 3-pillar metrics & live sEMG alignment
+.\.venv\Scripts\python.exe -m src.phase4_pipeline
+.\.venv\Scripts\python.exe -m src.build_phase4_report
+
+# Reproduce Phase 5 (T25–T31): Diffeomorphic DIR, all 9 Ziva VFX 2.2 sequences, Hill sEMG law & UQ
+.\.venv\Scripts\python.exe -m src.phase5_alignment_studies
+.\.venv\Scripts\python.exe -m src.build_phase5_report
 ```
 
 ### 2. Antigravity ↔ Autodesk Maya 2023 MCP Connection

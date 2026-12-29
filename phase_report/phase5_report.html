@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Phase 5 Visual &amp; Anti-Hallucination Report (T25–T31) — Project B1</title>
+<style>
+  :root { --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#475569; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  .wrap { max-width:1260px; margin:0 auto; padding:28px 22px 64px; }
+  header { background:linear-gradient(135deg,#0f172a 0%,#6d28d9 58%,#2563eb 100%); color:#fff; border-radius:16px; padding:28px 32px; margin-bottom:22px; }
+  header h1 { margin:6px 0 8px; font-size:26px; }
+  header p { margin:0; color:#ede9fe; max-width:940px; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .pill { background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); border-radius:999px; padding:4px 12px; font-size:12.5px; color:#fff; text-decoration:none; }
+  .ethics { background:#fff7ed; border:1px solid #fdba74; border-left:5px solid #c2410c; border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13.5px; color:#7c2d12; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:22px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+  .card .k { font-size:11.5px; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .card .v { font-size:21px; font-weight:800; margin:4px 0; }
+  .card .s { font-size:12.5px; color:var(--muted); }
+  section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin-bottom:22px; }
+  h2 { margin:0 0 12px; font-size:19px; border-bottom:2px solid var(--border); padding-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:700; }
+  figure { margin:16px 0; text-align:center; background:#fafcff; border:1px solid var(--border); border-radius:10px; padding:12px; }
+  figure img { max-width:100%; border-radius:8px; border:1px solid var(--border); }
+  figcaption { font-size:12.5px; color:var(--muted); margin-top:8px; }
+  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;opacity:0.85;">Project B1 · Phase 5 Completion &amp; Anti-Hallucination Audit (T25–T31)</div>
+    <h1>Dynamic MRI DIR Motion Fields, All 9 Ziva VFX 2.2 Sequences, 60-Subject sEMG Scaling &amp; UQ</h1>
+    <p>Verified SimpleITK Diffeomorphic Demons DIR on <code>SUB-001</code> lower-face MRI, evaluated all 9 Tier-A Ziva VFX 2.2 FEM trajectories alongside <code>a3-stochastic-V1</code> LBS jitter &amp; 60-subject sEMG cohorts, tested the dimensionless Hill sEMG-to-deformation law, and established Monte Carlo 95% confidence intervals + geodesic electrode-shift stability.</p>
+    <div class="pills">
+      <a class="pill" href="phase4_report.html">← Phase 4 Report</a>
+      <a class="pill" href="semg_audit_report.html">T5 sEMG Audit</a>
+      <a class="pill" href="qa_notes.html">Discord Q&amp;A Recap</a>
+      <a class="pill" href="../project_plan.html">Master Plan (T1–T40)</a>
+      <span class="pill">Phase 5 Status: 7 / 7 Tasks Verified</span>
+    </div>
+  </header>
+
+  <div class="ethics">
+    <strong>SFU REB / TCPS 2 &amp; MaM License Ethics &amp; Non-Re-Identification Notice (ADR-0003):</strong> SFU REB Ethics &amp; Privacy Notice: All human participant imaging data in this project is strictly private, de-identified, and referenced solely by anonymized participant numbers (e.g., SUB-001). Raw DICOM/NIfTI volumes are not distributed in this repository. Users of any open-source code, derived metrics, anonymized masks, or visualizations MUST NOT attempt to reconstruct, match, or recover the identity of any research participant.
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Diffeomorphic DIR (T26)</div><div class="v">Dice 0.956</div><div class="s">AU12: 0.787→0.956 · ICE=0.152 mm · 100.00% det(F)&gt;0</div></div>
+    <div class="card"><div class="k">Ziva VFX 2.2 Suite (T27/T29)</div><div class="v">9 Tier-A Sequences</div><div class="s">LBS deficit 1.723 mm vs FEM surrogate 0.253 mm · a3 jitter 2.6–3.1×</div></div>
+    <div class="card"><div class="k">Hill EMG↔Ziva Law (T30)</div><div class="v">ρ = +0.236</div><div class="s">p = 0.2369 across 27 muscle×expression pairs</div></div>
+    <div class="card"><div class="k">Bootstrap 95% CI (T31)</div><div class="v">4.71–8.38 mm</div><div class="s">Multi-tissue ASSD 95% CI · HD95 CI: 11.57–21.58 mm</div></div>
+  </div>
+
+  <section>
+    <h2>1. Diffeomorphic MRI DIR Motion Extraction (T25–T26) &amp; Study 1 Regional Integrity (T28)</h2>
+    <figure>
+      <img src="assets/phase5/t26_dir_motion_field_qc.png" alt="DIR Motion Field QC" />
+      <figcaption><strong>Figure 1 (T25–T26):</strong> SimpleITK Diffeomorphic Demons 3D motion &amp; Jacobian determinant recovery on <code>SUB-001</code> lower-face MRI (`AU12_smile`: Dice 0.787 → 0.956, ICE = 0.152 mm; `AU25_jaw_open`: Dice 0.847 → 0.993, ICE = 0.070 mm).</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Anatomical Region (Study 1 — T28)</th><th>Mean ASSD (mm)</th><th>Mean HD95 (mm)</th><th>Mean Centroid Δ (mm)</th></tr></thead>
+      <tbody><tr><td><strong>Upper Face (Skull, Frontalis, Eyeballs, OOC)</strong></td><td>4.81 mm</td><td>11.47 mm</td><td>7.43 mm</td></tr><tr><td><strong>Lower Face (Mandible, OOR, Tongue)</strong></td><td>8.95 mm</td><td>22.46 mm</td><td>9.51 mm</td></tr><tr><td><strong>Outer Envelope (Skin/Subcutis)</strong></td><td>9.00 mm</td><td>26.60 mm</td><td>74.12 mm</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>2. Study 2 — Dynamic Kinematics Across All 9 Tier-A Ziva VFX 2.2 Sequences &amp; Solver Audit (T27, T29)</h2>
+    <figure>
+      <img src="assets/phase5/t29_dynamic_kinematics_and_semg.png" alt="Dynamic Kinematics and Solver Audit" />
+      <figcaption><strong>Figure 2 (T27, T29):</strong> Left: OOR &amp; skin peak 3D excursions across all 9 Tier-A Ziva VFX 2.2 FEM sequences. Center: Linear Blend Skinning (LBS) deficit vs. nonlinear FEM residual surrogate. Right: <code>a3-stochastic-V1</code> solver wasted-motion ratio (2.62–3.08× path jitter).</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Tier-A Ziva Sequence</th><th>Frames</th><th>OOR Peak</th><th>Skin Peak</th><th>Jaw Angle</th><th>Peak Strain Energy</th><th>Apex Area Ratio</th><th>Jaw Orth. Err</th></tr></thead>
+      <tbody><tr><td><code>AU12</code></td><td>23</td><td>8.99 mm</td><td>5.34 mm</td><td>0.0°</td><td>153.63 mJ</td><td>1.0042</td><td><code>0.0e+00</code></td></tr><tr><td><code>AU12L</code></td><td>37</td><td>6.06 mm</td><td>4.06 mm</td><td>0.0°</td><td>26.05 mJ</td><td>1.0012</td><td><code>0.0e+00</code></td></tr><tr><td><code>AU22</code></td><td>23</td><td>8.29 mm</td><td>9.11 mm</td><td>0.6°</td><td>106.11 mJ</td><td>1.0065</td><td><code>0.0e+00</code></td></tr><tr><td><code>AU25</code></td><td>23</td><td>3.26 mm</td><td>2.49 mm</td><td>0.0°</td><td>12.94 mJ</td><td>0.9990</td><td><code>0.0e+00</code></td></tr><tr><td><code>happy_compound</code></td><td>23</td><td>6.75 mm</td><td>4.01 mm</td><td>0.0°</td><td>67.54 mJ</td><td>1.0016</td><td><code>0.0e+00</code></td></tr><tr><td><code>head_shake</code></td><td>23</td><td>0.20 mm</td><td>2.06 mm</td><td>0.0°</td><td>88.90 mJ</td><td>1.0001</td><td><code>0.0e+00</code></td></tr><tr><td><code>phoneme_AA</code></td><td>23</td><td>16.97 mm</td><td>24.62 mm</td><td>5.2°</td><td>313.32 mJ</td><td>1.0664</td><td><code>0.0e+00</code></td></tr><tr><td><code>phoneme_EH</code></td><td>23</td><td>9.04 mm</td><td>14.09 mm</td><td>2.8°</td><td>98.28 mJ</td><td>1.0324</td><td><code>0.0e+00</code></td></tr><tr><td><code>phoneme_N</code></td><td>23</td><td>10.51 mm</td><td>14.58 mm</td><td>2.7°</td><td>111.03 mJ</td><td>1.0325</td><td><code>0.0e+00</code></td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Study 3 — Energy Dynamics &amp; Dimensionless Hill sEMG-to-Mechanics Law (T30, Answering Q2)</h2>
+    <figure>
+      <img src="assets/phase5/t30_energy_and_hill_emg_law.png" alt="Energy Dynamics and Hill EMG Law" />
+      <figcaption><strong>Figure 3 (T30):</strong> Left: Smooth monotonic Neo-Hookean strain-energy trajectories (<code>mJ</code>) across 5 Ziva VFX 2.2 expressions. Right: Positive correlation (Spearman ρ = +0.236, p = 0.2369) between MaM 20-subject normalized sEMG activation <code>a(t)</code> and Ziva FEM regional displacement at Fridlund electrode sites.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>4. Uncertainty Quantification — MRI Boundary Jitter &amp; Geodesic Electrode Stabilization (T31, Answering Q5)</h2>
+    <figure>
+      <img src="assets/phase5/t31_uq_and_geodesic_sensitivity.png" alt="UQ and Geodesic Sensitivity" />
+      <figcaption><strong>Figure 4 (T31):</strong> Left: Monte Carlo 95% confidence intervals under ±0.5–1.5 mm MRI segmentation boundary perturbation. Right: Geodesic surface-projected 5 mm shifts + regional fiber-strain integration vs. flat XY chord shifts on <code>happy_compound</code>.</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Fridlund Site</th><th>Flat XY Shift Max Off-Surface Gap</th><th>Geodesic Shift Max Gap</th><th>Geodesic Regional Strain SD</th></tr></thead>
+      <tbody><tr><td><strong>Orbicularis Oris_l</strong></td><td>2.88 mm</td><td><strong>0.0000 mm</strong></td><td>0.348%</td></tr><tr><td><strong>Orbicularis Oris_r</strong></td><td>2.44 mm</td><td><strong>0.0000 mm</strong></td><td>0.932%</td></tr><tr><td><strong>Orbicularis Oculi_l</strong></td><td>3.30 mm</td><td><strong>0.0000 mm</strong></td><td>0.109%</td></tr><tr><td><strong>Orbicularis Oculi_r</strong></td><td>2.62 mm</td><td><strong>0.0000 mm</strong></td><td>0.021%</td></tr><tr><td><strong>Medialer Frontalis_l</strong></td><td>2.41 mm</td><td><strong>0.0000 mm</strong></td><td>0.003%</td></tr><tr><td><strong>Zygomaticus_l</strong></td><td>4.14 mm</td><td><strong>0.0000 mm</strong></td><td>0.016%</td></tr></tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>

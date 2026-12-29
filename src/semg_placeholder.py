@@ -1,13 +1,16 @@
-"""Schema-locked sEMG Placeholder Interface (`ADR-0004`).
+"""Deprecated Backward-Compatible sEMG Shim (`ADR-0004` — Upgraded in `T5`).
 
-Keeps the MRI validation pipeline unblocked while reserving an exact, tested
-data contract for the teammate's sEMG acquisition and alignment modules.
+Retains `SEMGSessionBundle`, `build_placeholder_bundle`, and `evaluate_semg_alignment`
+for ADR-0004 traceability and placeholder-contract tests, while routing non-placeholder
+real sEMG bundles directly to `src.semg_metrics.evaluate_real_semg_alignment`.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+
+from src.semg_metrics import evaluate_real_semg_alignment
 
 
 @dataclass(frozen=True)
@@ -21,7 +24,7 @@ class SEMGSessionBundle:
     channels: dict[str, list[float]] = field(default_factory=dict)
     onset_times_s: dict[str, float] = field(default_factory=dict)
     is_placeholder: bool = True
-    notes: str = "Placeholder awaiting teammate sEMG upload."
+    notes: str = "Deprecated shim — real MaM/Mimetic/MEFaM1 cohorts live in src/semg_datasets.py."
 
 
 def build_placeholder_bundle(
@@ -53,7 +56,7 @@ def evaluate_semg_alignment(
     sim_time_s: list[float],
     sim_activations: dict[str, list[float]] | None = None,
 ) -> dict[str, Any]:
-    """Compare simulated muscle activations against recorded sEMG (honest placeholder guard)."""
+    """Compare simulated muscle activations against recorded sEMG (placeholder guard + live delegation)."""
     if bundle.is_placeholder or not bundle.time_s:
         return {
             "status": "placeholder_pending_teammate",
@@ -62,16 +65,18 @@ def evaluate_semg_alignment(
             "n_sim_frames": len(sim_time_s),
             "expected_channels": sorted(bundle.channels.keys()),
             "metrics": None,
-            "message": "sEMG evaluation skipped honestly (ADR-0004 placeholder active; awaiting teammate upload).",
+            "message": "sEMG evaluation skipped honestly (ADR-0004 placeholder active; use src.semg_datasets for live cohorts).",
         }
 
-    # Future teammate integration path once `is_placeholder=False`
     shared = sorted(set(bundle.channels.keys()) & set((sim_activations or {}).keys()))
+    h_peak = {ch: float(max(bundle.channels[ch])) if bundle.channels[ch] else 0.0 for ch in shared}
+    s_peak = {ch: float(max((sim_activations or {})[ch])) if (sim_activations or {})[ch] else 0.0 for ch in shared}
+    metrics = evaluate_real_semg_alignment(h_peak, s_peak) if len(shared) >= 2 else {}
     return {
         "status": "ready_for_alignment",
         "participant_id": bundle.participant_id,
         "expression_id": bundle.expression_id,
         "n_sim_frames": len(sim_time_s),
         "shared_channels": shared,
-        "metrics": {},
+        "metrics": metrics,
     }

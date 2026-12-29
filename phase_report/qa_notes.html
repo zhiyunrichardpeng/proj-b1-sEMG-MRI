@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project B1 — Technical Q&amp;A &amp; Teammate sEMG Audit Recap</title>
+<style>
+  :root { --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#475569; --accent:#2563eb; --teal:#0d9488; --amber:#b45309; --red:#dc2626; --green:#0f9d58; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .wrap { max-width:1160px; margin:0 auto; padding:28px 22px 64px; }
+  header { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#0d9488 100%); color:#fff; border-radius:16px; padding:28px 32px; margin-bottom:22px; }
+  header h1 { margin:6px 0 8px; font-size:26px; }
+  header p { margin:0; color:#dbeafe; max-width:920px; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .pill { background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); border-radius:999px; padding:4px 12px; font-size:12.5px; color:#fff; text-decoration:none; }
+  .ethics { background:#fff7ed; border:1px solid #fdba74; border-left:5px solid #c2410c; border-radius:10px; padding:12px 16px; margin-bottom:20px; font-size:13.5px; color:#7c2d12; }
+  .qa-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin-bottom:16px; box-shadow:0 1px 2px rgba(15,23,42,0.04); }
+  .qa-q { font-size:16.5px; font-weight:800; color:#1e3a8a; margin:0 0 10px; display:flex; align-items:flex-start; gap:10px; }
+  .qbadge { background:#dbeafe; color:#1d4ed8; font-size:11.5px; font-weight:800; padding:2px 9px; border-radius:999px; flex-shrink:0; margin-top:2px; }
+  .qbadge.audit { background:#ccfbf1; color:#0f766e; }
+  .formula { background:#f1f5f9; border-left:4px solid var(--accent); padding:10px 14px; border-radius:6px; font-family:Consolas,monospace; font-size:13px; margin:10px 0; overflow-x:auto; }
+  .callout { background:#ecfdf5; border:1px solid #a7f3d0; border-left:4px solid var(--green); border-radius:8px; padding:10px 14px; font-size:13.5px; margin-top:10px; }
+  .warn { background:#fef2f2; border:1px solid #fecaca; border-left:4px solid var(--red); border-radius:8px; padding:10px 14px; font-size:13.5px; margin-top:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:700; }
+  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+  h2 { margin:26px 0 12px; font-size:19px; color:#0f172a; border-bottom:2px solid var(--border); padding-bottom:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;opacity:0.85;">Project B1 · Technical Q&amp;A &amp; Teammate Audit Reference</div>
+    <h1>Discord Q&amp;A Recap, Biomechanical Answers &amp; sEMG Audit Notes</h1>
+    <p>Structured reference answering Richard Peng's questions from <code>#proj-b1-biological-ground-truth</code> (11/15/2026 &amp; 12/03/2026) grounded in Oleh Kutryk &amp; Nikolay Deinego's <code>eugene-lab-fall26</code> codebases and the 60-subject NFS sEMG archive (MaM + Mimetic 2015 + MEFaM1).</p>
+    <div class="pills">
+      <a class="pill" href="../project_plan.html">Master Plan (T1–T40)</a>
+      <a class="pill" href="semg_audit_report.html">T5 sEMG Audit Report →</a>
+      <a class="pill" href="phase4_report.html">Phase 4 Report</a>
+      <a class="pill" href="phase5_report.html">Phase 5 Report</a>
+      <a class="pill" href="../docs/qa_notes.md">Markdown Version</a>
+    </div>
+  </header>
+
+  <div class="ethics">
+    <strong>SFU REB / TCPS 2 &amp; MaM License Non-Re-Identification Notice (ADR-0003):</strong> All human MRI and sEMG datasets are strictly private/licensed. Users MUST NOT attempt to reconstruct, match, or recover participant identity. Face imagery from MaM is restricted strictly to <code>consent.csv == Yes</code>.
+  </div>
+
+  <h2>Part I — Richard's 12/03/2026 Discord Questions (Q1–Q6)</h2>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qbadge">Q1</span> Where exactly are <code>Lips L</code>, <code>Lips R</code>, <code>Eye L</code>, and <code>Eye R</code> placed on the model face?</div>
+    <p>From Oleh &amp; Richard's Fridlund &amp; Cacioppo (1986) <code>electrodes.json</code> on <code>|jack01_MODEL|skin_cloth</code> (face looks toward <code>-Z</code>, <code>+Y</code> up, participant's left = <code>-X</code>, <code>units_per_cm = 15.8</code>):</p>
+    <table>
+      <thead><tr><th>Label</th><th>MaM Channel</th><th>Anatomical Location on Model</th><th>Rest Coords (Model Units, Pair)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Lips L</strong></td><td><code>Orbicularis Oris_l</code></td><td>Left lower lip, just below/medial to <code>cheilion_l</code> (~1 cm horizontal pair)</td><td><code>[-34.3, -106.2, +0.6]</code> → <code>[-22.6, -106.8, -9.3]</code></td></tr>
+        <tr><td><strong>Lips R</strong></td><td><code>Orbicularis Oris_r</code></td><td>Right lower lip, mirror of Lips L</td><td><code>[+26.9, -106.8, -3.5]</code> → <code>[+14.5, -107.0, -12.5]</code></td></tr>
+        <tr><td><strong>Eye L</strong></td><td><code>Orbicularis Oculi_l</code></td><td>Left inferolateral orbital rim (below <code>exocanthion_l</code>), angled down-medially</td><td><code>[-75.9, +16.2, +22.8]</code> → <code>[-63.3, +11.3, +14.4]</code></td></tr>
+        <tr><td><strong>Eye R</strong></td><td><code>Orbicularis Oculi_r</code></td><td>Right inferolateral orbital rim (mirror of Eye L)</td><td><code>[+72.6, +16.0, +23.1]</code> → <code>[+61.4, +8.1, +15.3]</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><strong>Visual Callout:</strong> See the zoomed 3D electrode placement render in <a href="semg_audit_report.html">T5 sEMG Audit Report</a> (<code>t5_fridlund_virtual_electrodes_3d.png</code>).</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qbadge">Q2</span> "EMG is in µV and the model gives deformation — shouldn't a well-designed unit conversion reveal a positive equation relationship?"</div>
+    <p><strong>Short answer:</strong> Raw <code>µV → mm</code> has no universal constant because sEMG microvolts scale with skin impedance, subcutaneous fat thickness (<code>8–10 mm</code> on our <code>SUB-001</code> MRI), and crosstalk — and surface displacement (<code>mm</code>) can be passive motion caused by neighboring muscles. <strong>However, your research intuition IS right once both sides are normalized through Hill-type muscle mechanics (Zajac 1989; Sifakis et al. 2005):</strong></p>
+    <div class="formula">u(t) = (EMG(t) - EMG_rest) / EMG_ref95 ∈ [0, 1]  ──(1st-order E-C lag)──▶  a(t) ∈ [0, 1]
+σ_active(t) = a(t) · σ_max · f_L(λ_f) · f_V(dλ_f/dt)   ⟹   a_EMG(t)  ∝  Regional Active Fiber Work / Strain Energy Ψ(t)</div>
+    <div class="callout"><strong>Why teammates couldn't fit it yet:</strong> <code>a3-stochastic-V1</code> hardcodes constant <code>activation = 0.8</code> and saves pure LBS meshes. In <strong>Phase 5 (T30)</strong>, we directly evaluate and regress dimensionless normalized sEMG <code>a(t)</code> against true <strong>Ziva VFX 2.2 FEM</strong> regional strain energy &amp; fiber work across <code>C7_RenderBench</code>!</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qbadge">Q3 &amp; Q4</span> Single-transition timing (<code>0 → T</code>) vs. multi-pose overlap (<code>10%</code> vs <code>14%</code>) &amp; German dataset gaps</div>
+    <ul>
+      <li><strong>4a (Single-pose transition):</strong> Confirmed. Real humans do not fire all smile muscles simultaneously at <code>t = 0</code>: on raw <strong>2048 Hz Mimetic 2015</strong>, <strong>Zygomaticus leads → Orbicularis Oculi (+35 ms, p=0.012) → Orbicularis Oris (+188 ms, p=0.001)</strong> (Kendall's <code>W = 0.75</code>). On MaM (20p), model lips hit 50% excursion at <code>20%</code> smile progress vs. <code>40–45%</code> in humans. Fixing the solver requires time-varying muscle-specific excitation schedules rather than constant <code>activation = 0.8</code>.</li>
+      <li><strong>4b (Sequential expression overlap, 10% vs 14%):</strong> Confirmed! Neither <code>MaM_Public</code>, <code>Mimetic 2015</code>, nor <code>MEFaM1</code> includes continuous multi-expression transition sequences (e.g., <code>angry → happy → surprised</code>). This is explicitly captured as a <strong>Future Work limitation (T37)</strong> and designed directly into our <strong>SFU SCAI / Kuali REB In-Vivo Protocol (T36)</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qbadge">Q5</span> Is one electrode spot valid for Frontalis, and how do we solve the OOR / OOC instability?</div>
+    <ul>
+      <li><strong>Frontalis:</strong> Yes — flat parallel-fiber sheet with uniform vertical contraction (49/49 = 100% shifted placements agree).</li>
+      <li><strong>Why OOR &amp; OOC flipped sign in Nikolay's check:</strong> (1) Ring-shaped sphincters have high spatial strain gradients under Zygomaticus shear; AND (2) <strong>Code bug in <code>recruitment_matrix.py:101</code></strong>: Nikolay shifted electrodes in a flat XY plane (<code>dz = 0</code>), pushing sensors off the curved lateral eye/lip (leaving only 36 vertices under <code>OOC_r</code>!).</li>
+      <li><strong>Actionable Fix (Implemented in T19 / T23 / T31):</strong> (1) Project perturbations <strong>geodesically along the curved 3D surface</strong>; (2) integrate <strong>regional muscle-belly fiber-tangential strain &amp; perimeter change</strong> over the Fridlund catchment rather than a brittle 2-point chord; (3) pair with regional displacement rise (which already falls inside the human noise ceiling on <code>Eye L/R</code>).</li>
+    </ul>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qbadge">Q6</span> What does "muscle contracts" vs. "muscle stretches" mean mathematically?</div>
+    <div class="formula">ε(t) = 1 - ||v1(t) - v2(t)|| / ||v1(0) - v2(0)||
+  ε &gt; +2%  →  Contracts / shortens (green: virtual electrode patches move closer)
+ |ε| ≤ 2%  →  No length change (gray: isometric or rigid translation)
+  ε &lt; -2%  →  Stretches (red: patches move farther apart, e.g., OOR pulled -8% to -13% in wide smile)</div>
+    <div class="warn"><strong>Key Biomechanical Caveat:</strong> Positive sEMG does <em>not</em> always mean shortening (<code>ε &gt; 0</code>)! Human muscles routinely fire <strong>isometrically</strong> (lip pressing, <code>ε ≈ 0</code>) or <strong>eccentrically</strong> (active stabilization while stretched by a stronger agonist like Zygomaticus, <code>ε &lt; 0</code>). Our upgraded metric classifies <strong>Concentric</strong>, <strong>Isometric</strong>, and <strong>Eccentric Stretch</strong> separately rather than calling all eccentric contractions "sign conflicts".</div>
+  </div>
+
+  <h2>Part II — Earlier 11/15/2026 Questions &amp; Teammate Code Audit Findings</h2>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qbadge audit">Q7</span> What did "moves 2.6–3× more than it needs to on the way" mean?</div>
+    <div class="formula">Wasted Motion Ratio = Σ ||X(t+1) - X(t)||_2  /  ||X(T) - X(0)||_2
+  Observed in a3-stochastic-V1:  hpy = 2.62× (1,772 steps) · au12 = 2.78× (530 steps) · au6 = 3.08× (323 steps)</div>
+    <p><strong>Meaning:</strong> "It" = the optimizer's 3D landmark state <code>X(t)</code>; "what it needs to" = straight-line displacement from neutral to target; "on the way" = cumulative path length across iterations. The optimizer zig-zags/jitters nearly 3× farther than the net displacement before converging.</p>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q"><span class="qbadge audit">Q8</span> Summary of Bugs &amp; Gaps Found in Oleh &amp; Nikolay's Audit (<code>eugene-lab-fall26</code>)</div>
+    <table>
+      <thead><tr><th>Finding</th><th>Source</th><th>Status &amp; Our Fix in Project B1</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Unmerged Week 9–11 Code</strong></td><td><code>nikolay</code> &amp; <code>wip/mam-validation-2026-11</code> branches</td><td>Audited &amp; unified into <code>src/semg_datasets.py</code>, <code>src/semg_metrics.py</code>, and <code>src/semg_audit_reproduce.py</code>.</td></tr>
+        <tr><td><strong>Flat XY Shift Bug (<code>dz = 0</code>)</strong></td><td><code>recruitment_matrix.py:101</code></td><td>Replaced with true 3D surface-geodesic tangent + closest-point re-projection in <code>T19</code> &amp; <code>T31</code>.</td></tr>
+        <tr><td><strong>MaM Channel-Swap Anomaly</strong></td><td><code>Lateraler Frontalis</code> vs <code>Levator Labii</code></td><td>Tested quantitatively via 22×52 MediaPipe cross-correlation across all 2,681 MaM clips in <code>T5</code>.</td></tr>
+        <tr><td><strong>LBS-Only vs. True Ziva FEM</strong></td><td><code>a3-stochastic-V1</code> vs <code>C7_RenderBench</code></td><td>Phase 4–5 evaluates <strong>both</strong>: <code>a3-stochastic-V1</code> LBS runs + all 9 Tier-A <strong>Ziva VFX 2.2 FEM</strong> sequences!</td></tr>
+        <tr><td><strong>Unused 25-Subject <code>MEFaM1</code> + 7 MaM 3DMMs</strong></td><td>NFS <code>biological-ground-truth/</code></td><td><code>MEFaM1</code> ingested in <code>T5</code>/Phase 5; MaM's pre-fitted <strong>EIFER, SMIRK, EMOCAv2, DECA</strong> feed Phase 6 SOTA!</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
